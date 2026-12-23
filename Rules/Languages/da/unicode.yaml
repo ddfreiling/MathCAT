@@ -285,7 +285,11 @@
               preceding-sibling::*[1][IsInDefinition(., 'Speech', 'GeometryShapes')] or
               (@data-changed='added' and ancestor-or-self::*[contains(@data-intent-property, ':literal:')])
             )"
-        then: [t: "af"]                          #  (en: 'of', google translation)
+        then:
+        - test:      # DANISH: "logaritmen til x", but "l n af x" and "log af x"
+            if: "preceding-sibling::*[1][self::m:logarithm-with-base or ($Verbosity='Verbose' and (.='log' or .='ln' or .='lg'))]"
+            then: [t: "til"]
+            else: [t: "af"]                      #  (en: 'of', google translation)
 
  - "⁢": [t: ""]                                  #  0x2062
  - "⁣": [t: ""]                                  #  0x2063

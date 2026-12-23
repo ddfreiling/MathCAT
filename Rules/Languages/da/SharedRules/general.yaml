@@ -580,12 +580,16 @@
   - test:
       if: "$log_is_simple"
       then_test:
-      - if: ".='log'"
-        then: [t: "log"]      # phrase(the 'log' function is used in mathematics)
+      - if: ".='log' and $Verbosity='Verbose'"
+        then: [t: "logaritmen"]
+      - else_if: ".='log'"
+        then: [t: "log"]
       - else_if: ".='lg'"
         then: [SPELL: "'lg'"]      # phrase(the 'lg' of x)
       # SWEDISH/NORWEGIAN: We have added the term "lg" for the logarithm with base 10. Also added a verbosity test for long and short form.
-      - else: [t: "den naturlige logaritme"]      # phrase(the 'natural log' function is used in mathematics)
+      - else_if: "$Verbosity='Verbose'"
+        then: [t: "den naturlige logaritme"]
+        else: [SPELL: "'ln'"]
       else:
       - test:
         - if: ".='log'"
@@ -598,7 +602,9 @@
           - if: "$Verbosity!='Verbose'"
             then: [SPELL: "'lg'"]      # phrase(the 'lg' of x)
             else: [t: "titalslogaritmen"]
-        - else: [t: "den naturlige logaritme"]      # phrase(the 'natural log' function is used in mathematics)
+        - else_if: "$Verbosity='Verbose'"
+          then: [t: "den naturlige logaritme"]
+          else: [SPELL: "'ln'"]
 
 
 # NORWEGIAN: Changed from Swedish to English version.

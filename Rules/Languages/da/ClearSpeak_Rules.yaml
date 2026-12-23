@@ -642,11 +642,15 @@
       if: "$log_is_simple"
       then:
       - test:
-        - if: ".='log'"
-          then: [t: "log"]      # phrase(the 'log' of x)
+        - if: ".='log' and $Verbosity='Verbose'"
+          then: [t: "logaritmen"]
+        - else_if: ".='log'"
+          then: [t: "log"]
         - else_if: ".='lg'"
           then: [SPELL: "'lg'"]      # phrase(the 'lg' of x)
-        - else: [t: "den naturlige logaritme"]
+        - else_if: "$Verbosity='Verbose'"
+          then: [t: "den naturlige logaritme"]
+          else: [SPELL: "'ln'"]
       else:
       - test:
         - if: ".='log'"
@@ -661,7 +665,9 @@
             - if: "$Verbosity='Verbose'"
               then: [t: "titalslogaritmen"]
               else: [SPELL: "'lg'"]      # phrase(the 'lg' of x)
-        - else: [t: "den naturlige logaritme"]
+        - else_if: "$Verbosity='Verbose'"
+          then: [t: "den naturlige logaritme"]
+          else: [SPELL: "'ln'"]
 
 - name: ClearSpeak-multi-line  # audit-ignore
   tag: [piecewise, system-of-equations, lines] # these are ignored in favor of the ClearSpeak prefs

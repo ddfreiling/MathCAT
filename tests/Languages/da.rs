@@ -72,7 +72,7 @@ fn formula_08() -> Result<()> {
 fn formula_09() -> Result<()> {
     let expr = r#"<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>f</mi><mo stretchy="false">&#x00028;</mo><mi>x</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mi>sin</mi><mo stretchy="false">&#x00028;</mo><mi>x</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0002B;</mo><mi>ln</mi><mi>x</mi></mrow></math>"#;
     // AI-generated -- needs review by a native Danish speaker.
-    return test("da", "ClearSpeak", expr, "f af x er lig med, sinus af x plus den naturlige logaritme af x");
+    return test("da", "ClearSpeak", expr, "f af x er lig med, sinus af x plus l n af x");
 }
 
 /// Purpose: f'(x) = 2x
@@ -248,7 +248,7 @@ fn formula_30() -> Result<()> {
 fn formula_31() -> Result<()> {
     let expr = r#"<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>log</mi><mrow><mn>10</mn></mrow></msub><mo stretchy="false">&#x00028;</mo><mn>100</mn><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mn>2</mn></mrow></math>"#;
     // AI-generated -- needs review by a native Danish speaker.
-    return test("da", "ClearSpeak", expr, "logaritmen med grundtal 10, af 100; er lig med 2");
+    return test("da", "ClearSpeak", expr, "logaritmen med grundtal 10; til 100; er lig med 2");
 }
 
 /// Purpose: \sin^{-1}(0,5)
@@ -530,7 +530,7 @@ fn reviewed_wording() -> Result<()> {
         ("<mn>9</mn><mo>&#x2062;</mo><mfrac><mi mathvariant=\"normal\">m</mi><msup><mi mathvariant=\"normal\">s</mi><mn>2</mn></msup></mfrac>", "9 meter per sekund i anden"),
         ("<munder><mo>lim</mo><mrow><mi>n</mi><mo>→</mo><mi>∞</mi></mrow></munder><msub><mi>a</mi><mi>n</mi></msub>", "grænseværdien af a, sænket n; når n går mod uendelig"),
         ("<mi>x</mi><mo>∼</mo><mi>y</mi>", "x svarer til y"),
-        ("<mi>ln</mi><mo>(</mo><mi>x</mi><mo>+</mo><mn>1</mn><mo>)</mo>", "den naturlige logaritme af; startparentes; x plus 1; slutparentes"),
+        ("<mi>ln</mi><mo>(</mo><mi>x</mi><mo>+</mo><mn>1</mn><mo>)</mo>", "l n af; startparentes; x plus 1; slutparentes"),
     ];
     for (mathml, speech) in cases {
         let expr = format!("<math xmlns=\"http://www.w3.org/1998/Math/MathML\">{mathml}</math>");
@@ -555,6 +555,18 @@ fn verbosity_and_context() -> Result<()> {
         ("Medium", "<mover><mrow><mi>A</mi><mi>B</mi></mrow><mo>→</mo></mover>", "vektor store a b"),
         ("Verbose", "<mover><mrow><mi>A</mi><mi>B</mi></mrow><mo>→</mo></mover>", "vektoren fra stort a til stort b"),
         ("Medium", "<mo>∀</mo><mi>x</mi><mo>∈</mo><mi>ℝ</mi><mo>∃</mo><mi>y</mi><mo>∈</mo><mi>ℝ</mi><mo>:</mo><mi>x</mi><mo>&lt;</mo><mi>y</mi>", "for alle; x i, de reelle tal, eksisterer der, y i de reelle tal; kolon x er mindre end y"),
+        ("Medium", "<mover><mi>a</mi><mo>→</mo></mover><mo>⋅</mo><mover><mi>b</mi><mo>→</mo></mover>", "vektor a, prik vektor b"),
+        ("Verbose", "<mover><mi>a</mi><mo>→</mo></mover><mo>⋅</mo><mover><mi>b</mi><mo>→</mo></mover>", "vektor a, prikprodukt vektor b"),
+        ("Medium", "<mover><mi>a</mi><mo>→</mo></mover><mo>×</mo><mover><mi>b</mi><mo>→</mo></mover>", "vektor a, kryds vektor b"),
+        ("Verbose", "<mover><mi>a</mi><mo>→</mo></mover><mo>×</mo><mover><mi>b</mi><mo>→</mo></mover>", "vektor a, krydsprodukt vektor b"),
+        ("Medium", "<mi>ln</mi><mi>x</mi>", "l n af x"),
+        ("Verbose", "<mi>ln</mi><mi>x</mi>", "den naturlige logaritme, til x"),
+        ("Medium", "<mi>log</mi><mi>x</mi>", "log af x"),
+        ("Verbose", "<mi>log</mi><mi>x</mi>", "logaritmen til x"),
+        ("Medium", "<mi>ln</mi><mo>(</mo><mi>x</mi><mo>+</mo><mn>1</mn><mo>)</mo>", "l n af; startparentes; x plus 1; slutparentes"),
+        ("Verbose", "<mi>ln</mi><mo>(</mo><mi>x</mi><mo>+</mo><mn>1</mn><mo>)</mo>", "den naturlige logaritme, til; startparentes; x plus 1; slutparentes"),
+        ("Medium", "<msub><mi>log</mi><mn>2</mn></msub><mi>x</mi>", "logaritmen med grundtal 2; til x"),
+        ("Verbose", "<msub><mi>log</mi><mn>2</mn></msub><mi>x</mi>", "logaritmen med grundtal 2; til x"),
         ("Medium", "<mo>∃</mo><mi>y</mi><mo>∀</mo><mi>x</mi>", "der eksisterer, y for alle x"),
     ];
     for (verbosity, mathml, speech) in cases {
