@@ -144,8 +144,8 @@
  - "{":                                          #  0x7b
     - test:
         if: $SpeechStyle = 'ClearSpeak' or $SpeechStyle = 'SimpleSpeak'
-        then: [t: "start tuborgparentes"]       #  (en: 'open brace', google translation)
-        else: [t: "venstre tuborgparentes"]     #  (en: 'left brace')
+        then: [t: "start tuborgklamme"]       #  (en: 'open brace', google translation)
+        else: [t: "venstre tuborgklamme"]     #  (en: 'left brace')
     - pause: short
  - "|":                                          # 0x7c
     # note: for ClearSpeak and SimpleSpeak, "|" inside of sets is handled at the mrow level, same for 'sets'
@@ -175,8 +175,8 @@
     - pause: short
     - test:
         if: $SpeechStyle = 'ClearSpeak' or $SpeechStyle = 'SimpleSpeak'
-        then: [t: "slut tuborgparentes"]       #  (en: 'close brace', google translation)
-        else: [t: "højre tuborgparentes"]       #  (en: 'right brace')
+        then: [t: "slut tuborgklamme"]       #  (en: 'close brace', google translation)
+        else: [t: "højre tuborgklamme"]       #  (en: 'right brace')
 
  - "~": [t: "tilde"]                             #  0x7e
  - " ":                                          #  0xa0
@@ -647,10 +647,7 @@
  - "∴": [t: "derfor"]                               #  0x2234    (en: 'therefore')
  - "∵": [t: "fordi"]                         #  0x2235    (en: 'because')
  - "∼":                                   #  0x223c (en: 'varies with')  # audit-ignore
-     - test: 
-        if: "$Verbosity!='Terse'"
-        then: [t: "er"]
-     - t: "proportional med"
+     - t: "svarer til"   # DANISH: neutral. The sign also means "er fordelt som" (statistics) and "er ensvinklet med" (geometry)
  - "≃":                                             #  0x2243
      - test: 
         if: "$Verbosity!='Terse'"
@@ -708,8 +705,8 @@
          if: "$Verbosity!='Terse'"
          then: [t: "er"]                            #     (en: 'is', google translation)
      - t: "sandt"                                    #     (en: 'true')
- - "⋂": [t: "snit"]                                #  0x22c2    (en: 'intersection')
- - "⋃": [t: "forenet med"]                                #  0x22c3
+ - "⋂": [t: "fællesmængden"]                                #  0x22c2    (en: 'intersection')
+ - "⋃": [t: "foreningsmængden"]                                #  0x22c3
  - "⋅":                                             # 0x22c5
     - test:
         - if: "not(ancestor-or-self::*[contains(@data-intent-property, ':literal:')]) and preceding-sibling::*[1][self::m:unit or contains(@data-intent-property, ':unit:')] and following-sibling::*[1][self::m:unit or contains(@data-intent-property, ':unit:')]"

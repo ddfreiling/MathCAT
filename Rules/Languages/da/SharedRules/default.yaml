@@ -92,7 +92,7 @@
   - "not(ancestor::*[name() != 'mrow'][1]/self::m:fraction)" # FIX: can't test for mrow -- what should be used???
   replace:
   - x: "*[1]"
-  - t: "over"               # phrase("the fraction x 'over' y")
+  - t: "divideret med"      # phrase("the fraction x 'over' y")
   - x: "*[2]"
   - pause: short
 
@@ -106,7 +106,7 @@
   - test:
       if: "not(IsNode(*[1],'leaf'))"
       then: [pause: short]
-  - t: "over"               # phrase("the fraction x 'over' y")
+  - t: "divideret med"      # phrase("the fraction x 'over' y")
   - test:
       if: "not(IsNode(*[2],'leaf'))"
       then: [pause: short]
@@ -169,8 +169,9 @@
   match: "count(*)=2 and (IsNode(*[2], 'leaf') or *[2][self::m:mrow][*[2][.='⁣']])"           #NORWEGIAN: Don't change this to English version. Then the rule "indexed-by" in definitions.yaml kicks in instead. Want to keep the pause before "senket". 
   replace:
   - x: "*[1]"
-  - pause: short
-  - t: "sænket"
+  - test:
+      if: "not(*[2][self::m:mn])"      # DANISH: "x 1", but "x sænket i"
+      then: [pause: short, t: "sænket"]
   - x: "*[2]"
   - pause: short
   
@@ -384,8 +385,8 @@
   - x: "$NumColumns"
   - test:
       if: "$NumColumns=1"
-      then: [t: "kolonne"]      # phrase(the table with 3 rows and 1 'column')
-      else: [t: "kolonner"]      # phrase(the table with 3 rows and 4 'columns')
+      then: [t: "søjle"]      # phrase(the table with 3 rows and 1 'column')
+      else: [t: "søjler"]      # phrase(the table with 3 rows and 4 'columns')
   - pause: long
   - x: "*"
 
@@ -419,7 +420,7 @@
       #   if: not($IsColumnSilent) and ($ClearSpeak_Matrix = 'SpeakColNum' or count(preceding-sibling::*) != 0)
       if: "not($IsColumnSilent)"
       then:
-      - t: "kolonne"      # phrase(the first 'column' of the matrix)
+      - t: "søjle"      # phrase(the first 'column' of the matrix)
       - x: "count(preceding-sibling::*)+IfThenElse(parent::m:mlabeledtr, 0, 1)"
       - pause: medium
   - x: "*"
@@ -550,7 +551,7 @@
       then: [t: "fasevinkel", pause: short]      # phrase(the 'phasor angle' is used to measure electrical current)
   - test:
       if: ".[contains(@notation,'longdiv') or not(@notation) or normalize-space(@notation) ='']" # default
-      then: [t: "lang division", pause: short]      # phrase(the 'long division symbol' indicates  a long division calculation)
+      then: [t: "divisionsstykke", pause: short]      # phrase(the 'long division symbol' indicates  a long division calculation)
   - test:
       if: ".[contains(@notation,'radical')]"
       then: [t: "kvadratrod", pause: short]      # phrase(5 is the 'square root' of 25)
