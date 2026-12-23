@@ -559,7 +559,10 @@
           if: "$ClearSpeak_Sets != 'woAll'"
           then: [t: "alle"]      # phrase(the set of 'all' integers)
       - x: "*[1]/*[1]"
-      - t: "hvor"      # phrase(the set S 'such that' x is less than y)
+      - test:
+          if: "$Verbosity='Verbose'"
+          then: [t: "for hvilke det gælder, at"]
+          else: [t: "hvor"]
       - x: "*[1]/*[3]"
       else:
       - test:
@@ -642,11 +645,15 @@
       if: "$log_is_simple"
       then:
       - test:
-        - if: ".='log'"
-          then: [t: "log"]      # phrase(the 'log' of x)
+        - if: ".='log' and $Verbosity='Verbose'"
+          then: [t: "logaritmen"]
+        - else_if: ".='log'"
+          then: [t: "log"]
         - else_if: ".='lg'"
           then: [SPELL: "'lg'"]      # phrase(the 'lg' of x)
-        - else: [t: "den naturlige logaritme"]
+        - else_if: "$Verbosity='Verbose'"
+          then: [t: "den naturlige logaritme"]
+          else: [SPELL: "'ln'"]
       else:
       - test:
         - if: ".='log'"
@@ -661,7 +668,9 @@
             - if: "$Verbosity='Verbose'"
               then: [t: "titalslogaritmen"]
               else: [SPELL: "'lg'"]      # phrase(the 'lg' of x)
-        - else: [t: "den naturlige logaritme"]
+        - else_if: "$Verbosity='Verbose'"
+          then: [t: "den naturlige logaritme"]
+          else: [SPELL: "'ln'"]
 
 - name: ClearSpeak-multi-line  # audit-ignore
   tag: [piecewise, system-of-equations, lines] # these are ignored in favor of the ClearSpeak prefs

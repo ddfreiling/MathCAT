@@ -170,8 +170,8 @@
   replace:
   - x: "*[1]"
   - test:
-      if: "not(*[2][self::m:mn])"      # DANISH: "x 1", but "x sænket i"
-      then: [pause: short, t: "sænket"]
+      if: "$Verbosity='Verbose' or not(*[2][self::m:mn])"      # DANISH: "x 1" (Verbose: "x nedre 1"), but always "x nedre i"
+      then: [pause: short, t: "nedre"]
   - x: "*[2]"
   - pause: short
   
@@ -180,7 +180,7 @@
   match: "."
   replace:
   - x: "*[1]"
-  - t: "sænket"               # phrase(x 'sub' 2)
+  - t: "nedre"               # phrase(x 'sub' 2)
   - x: "*[2]"
   - pause: short
 
@@ -191,7 +191,7 @@
   - x: "*[1]"
   - test:
       if: "not($Verbosity='Terse' and *[2][self::m:mn and not(translate(., '.,', '')!=.)])"  # say "x 1" for terse vs "x sub 1". Say "x sub 1,2"
-      then: [t: "sænket"]      # phrase(x 'sub' 2)
+      then: [t: "nedre"]      # phrase(x 'sub' 2)
   - x: "*[2]"
 
 # Norwegian: Changed this to be more similar to the English rule. Can't find a way to trigger the last "else" statement.
@@ -203,7 +203,7 @@
   - test:
       if: "name(.)='msubsup'"
       then:
-      - t: "sænket"          # phrase(x 'sub' 2)
+      - t: "nedre"          # phrase(x 'sub' 2)
       - x: "*[2]"
   - test:
       if: "*[last()][translate(., '′″‴⁗†‡°*', '')='']"
@@ -211,15 +211,15 @@
       else_test:
           if: "ancestor-or-self::*[contains(@data-intent-property, ':literal:')]"  # FIX: is this test necessary?
           then:
-          - t: "hævet"      # phrase(x 'super' 2)
+          - t: "øvre"      # phrase(x 'super' 2)
           - x: "*[last()]"
           - test:
               if: "not(IsNode(*[last()], 'simple'))"
-              then: [t: "slut hævet"]      # phrase(x super 2 'end of super')
+              then: [t: "slut øvre"]      # phrase(x super 2 'end of super')
           else:
-          - t: "hævet"            # phrase(5 'raised to the' second power equals 25)
+          - t: "øvre"            # phrase(5 'raised to the' second power equals 25)
           - x: "*[last()]"
-          - t: "slut hævet"
+          - t: "slut øvre"
 
 
 #NORWEGIAN: Changed to English version. 
@@ -289,10 +289,10 @@
   replace:
   - with:
       variables:
-      - PreSubscript: "IFTHENELSE($Verbosity='Verbose', 'sænket', 'sænket')"
-      - PreSuperscript: "IFTHENELSE($Verbosity='Verbose', 'hævet', 'hævet')"
-      - PostSubscript: "IFTHENELSE($Verbosity='Verbose', 'sænket', 'sænket')"
-      - PostSuperscript: "IFTHENELSE($Verbosity='Verbose', 'hævet', 'hævet')"
+      - PreSubscript: "IFTHENELSE($Verbosity='Verbose', 'nedre', 'nedre')"
+      - PreSuperscript: "IFTHENELSE($Verbosity='Verbose', 'øvre', 'øvre')"
+      - PostSubscript: "IFTHENELSE($Verbosity='Verbose', 'nedre', 'nedre')"
+      - PostSuperscript: "IFTHENELSE($Verbosity='Verbose', 'øvre', 'øvre')"
       replace:
       - mmultiscripts:
           process-order: [base, prescripts, postscripts]

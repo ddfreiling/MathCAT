@@ -285,7 +285,13 @@
               preceding-sibling::*[1][IsInDefinition(., 'Speech', 'GeometryShapes')] or
               (@data-changed='added' and ancestor-or-self::*[contains(@data-intent-property, ':literal:')])
             )"
-        then: [t: "af"]                          #  (en: 'of', google translation)
+        then:
+        - test:      # DANISH: "logaritmen til x", but "l n af x" and "log af x"
+            if: "preceding-sibling::*[1][self::m:logarithm-with-base or ($Verbosity='Verbose' and (.='log' or .='ln' or .='lg'))]"
+            then: [t: "til"]
+            else_test:      # DANISH: "f mærke x", but "f mærke af x" in Verbose
+                if: "$Verbosity='Verbose' or not(preceding-sibling::*[1][contains(., '′') or contains(., '″') or contains(., '‴')])"
+                then: [t: "af"]
 
  - "⁢": [t: ""]                                  #  0x2062
  - "⁣": [t: ""]                                  #  0x2063
@@ -352,7 +358,7 @@
  - "→":                                          #  0x2192
      - test:
         if: "ancestor::*[2][self::m:limit]"
-        then: [t: "går mod"]               #  (en: 'approaches', google translation)
+        then: [t: "gående mod"]               #  (en: 'approaches', google translation)
         else: [t: "højrepil"]                #  (en: 'right arrow')
  - "∆":                     # 0x2206
     - test: 
@@ -541,21 +547,21 @@
  - "⁷": [t: "i syvende"]               #  0x2077    (en: 'to the seventh power', google translation)
  - "⁸": [t: "i ottende"]                    #  0x2078    (en: 'to the eighth power', google translation)
  - "⁹": [t: "i niende"]              #  0x2079    (en: 'to the ninth power', google translation)
- - "⁺": [t: "hævet plus"]                         #  0x207a    (en: 'superscript plus sign', google: 'superscript plus -skylt')
- - "⁻": [t: "hævet minus"]                        #  0x207b    (en: 'superscript minus', google: 'superscript minus')
+ - "⁺": [t: "øvre plus"]                         #  0x207a    (en: 'superscript plus sign', google: 'superscript plus -skylt')
+ - "⁻": [t: "øvre minus"]                        #  0x207b    (en: 'superscript minus', google: 'superscript minus')
  - "ⁿ": [t: "opløftet til n"]                            #  0x207f    (en: 'to the ennth power', google: 'till den ena kraften')
- - "₀": [t: "sænket nul"]                             #  0x2080    (en: 'sub zero', google translation)
- - "₁": [t: "sænket en"]                          #  0x2081    (en: 'sub one', google translation)
- - "₂": [t: "sænket to"]                            #  0x2082    (en: 'sub two', google translation)
- - "₃": [t: "sænket tre"]                            #  0x2083    (en: 'sub three', google translation)
- - "₄": [t: "sænket fire"]                           #  0x2084    (en: 'sub four', google translation)
- - "₅": [t: "sænket fem"]                            #  0x2085    (en: 'sub five', google translation)
- - "₆": [t: "sænket seks"]                              #  0x2086    (en: 'sub six', google translation)
- - "₇": [t: "sænket syv"]                            #  0x2087    (en: 'sub seven', google translation)
- - "₈": [t: "sænket otte"]                              #  0x2088    (en: 'sub eight', google translation)
- - "₉": [t: "sænket ni"]                            #  0x2089    (en: 'sub nine', google translation)
- - "₊": [t: "sænket plus"]                        #  0x208a    (en: 'subscript plus sign', google: 'subscript plus -skylt')
- - "₋": [t: "sænket minus"]                       #  0x208b    (en: 'subscript minus sign', google: 'subscript minus sign')
+ - "₀": [t: "nedre nul"]                             #  0x2080    (en: 'sub zero', google translation)
+ - "₁": [t: "nedre en"]                          #  0x2081    (en: 'sub one', google translation)
+ - "₂": [t: "nedre to"]                            #  0x2082    (en: 'sub two', google translation)
+ - "₃": [t: "nedre tre"]                            #  0x2083    (en: 'sub three', google translation)
+ - "₄": [t: "nedre fire"]                           #  0x2084    (en: 'sub four', google translation)
+ - "₅": [t: "nedre fem"]                            #  0x2085    (en: 'sub five', google translation)
+ - "₆": [t: "nedre seks"]                              #  0x2086    (en: 'sub six', google translation)
+ - "₇": [t: "nedre syv"]                            #  0x2087    (en: 'sub seven', google translation)
+ - "₈": [t: "nedre otte"]                              #  0x2088    (en: 'sub eight', google translation)
+ - "₉": [t: "nedre ni"]                            #  0x2089    (en: 'sub nine', google translation)
+ - "₊": [t: "nedre plus"]                        #  0x208a    (en: 'subscript plus sign', google: 'subscript plus -skylt')
+ - "₋": [t: "nedre minus"]                       #  0x208b    (en: 'subscript minus sign', google: 'subscript minus sign')
  - "€": [t: "euro"]                                 #  0x20ac    (en: 'euros')
  - "⃗": [t: "højrepil"]            #  0x20d7    (en: 'right arrow above embellishment', google: 'höger-pil över utsmyckning')
  - "⃛": [t: "tre prikker"]       #  0x20db    (en: 'triple dot', google: 'triple dot')
@@ -591,12 +597,12 @@
  - "↗":                                             #  0x2197
     - test:
         if: "ancestor::*[2][self::m:limit]"
-        then: [t: "går fra venstre mod"]    #     (en: 'approaches from below', google translation)
+        then: [t: "gående fra venstre mod"]    #     (en: 'approaches from below', google translation)
         else: [t: "nordøstpil"]                 #     (en: 'north east arrow')
  - "↘":                                             #  0x2198
     - test:
         if: "ancestor::*[2][self::m:limit]"
-        then: [t: "går fra højre mod"]    #     (en: 'approaches from above', google translation)
+        then: [t: "gående fra højre mod"]    #     (en: 'approaches from above', google translation)
         else: [t: "sydøstpil"]                  #     (en: 'south east arrow')
  - "↦": [t: "højrepil fra streg"]             #  0x21a6    (en: 'rightwards arrow from bar')
  - "⇌": [t: "højreharpun over venstreharpun"]    #  0x21cc    (en: 'right harpoon over left harpoon')
@@ -605,7 +611,11 @@
  - "∀": [t: "for alle"]                             #  0x2200    (en: 'for all')
  - "∁":                                             #  0x2201   # audit-ignore
      - t: "komplementærmængden til"                              #     (en: 'complement of')
- - "∃": [t: "der eksisterer"]                        #  0x2203    (en: 'there exists')
+ - "∃":                                          #  0x2203    (en: 'there exists')
+     - test:
+        if: "preceding::*[.='∀']"      # DANISH: "for alle x eksisterer der y", but "der eksisterer y" alone
+        then: [t: "eksisterer der"]
+        else: [t: "der eksisterer"]
  - "∄": [t: "der eksisterer ikke"]                   #  0x2204    (en: 'there does not exist')
  - "∅": [t: "den tomme mængde"]                        #  0x2205    (en: 'empty set')
  - "∇": [t: "nabla"]                     # 0x2207 (en: 'gradient of', google: 'lutning av')
@@ -647,7 +657,12 @@
  - "∴": [t: "derfor"]                               #  0x2234    (en: 'therefore')
  - "∵": [t: "fordi"]                         #  0x2235    (en: 'because')
  - "∼":                                   #  0x223c (en: 'varies with')  # audit-ignore
-     - t: "svarer til"   # DANISH: neutral. The sign also means "er fordelt som" (statistics) and "er ensvinklet med" (geometry)
+     # DANISH: "X følger N af ..." before a probability distribution. "svarer til" is neutral for the other uses.
+     - test:
+        if: "following-sibling::*[1][self::m:mrow and *[2][.='\u2061' or .='\u2062'] and *[3][starts-with(normalize-space(.), '(')]]/*[1][.='N' or .='𝒩' or .='b' or .='B' or .='Bin' or .='bin' or .='U' or .='Exp' or .='Po' or .='Pois' or .='LN' or .='t' or .='F' or .='χ2'] and
+             not(contains(preceding-sibling::*[1], '('))"
+        then: [t: "følger"]
+        else: [t: "svarer til"]
  - "≃":                                             #  0x2243
      - test: 
         if: "$Verbosity!='Terse'"

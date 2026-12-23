@@ -132,7 +132,7 @@
     # Speech rules defined elsewhere: SharedRules/calculus.yaml (partial-derivative).
     # "partial-derivative":"function=partial",
 
-    "limit": !t "prefix=grænseværdien når",
+    "limit": !t "prefix=grænseværdien for",
     "tends-to":!t "infix=går mod",
     "tends-to-from-above":!t "infix=går fra oven mod", # Norwegian: Works bad in Norwegian
     "tends-to-from-below":!t "infix=går fra neden mod", # Norwegian: Works bad in Norwegian
@@ -240,7 +240,7 @@
      # NOTE: in site mentions "the pair x and y", due to being defined as function, needs the "of" keyword
     "ordered-pair": !t "function=parret: og", # Needs to be tested
     # Simple last arg: "x sub k". Complex: "… end sub" (terse/medium) / "end subscript" (verbose) via infix-intent.
-    "indexed-by": !t "infix= ; sænket | sænket | nedre indeks; slut sænket| slut sænket| slut nedre indeks",
+    "indexed-by": !t "infix= ; nedre | nedre | nedre; slut nedre| slut nedre| slut nedre",
     
     "highlight":!t "postfix=fremhævet",
     "least-common-denominator":!t "function=mindste fælles nævner",
@@ -287,13 +287,13 @@
     "congruent": !t "infix=kongruent med",
     "cartesian-product": !t "infix=kartesisk produkt",
     "composed-with": !t "infix=sammensat med",
-    "cross-product": !t "infix=kryds",
+    "cross-product": !t "infix=kryds| kryds| krydset med",
     "defined-as": !t "infix=defineret som",
     "divided-by": !t "infix=divideret med",
     "divides": !t "infix=går op i",
     "does-not-belong-to": !t "infix=tilhører ikke",
     "does-not-divide": !t "infix=går ikke op i",
-    "dot-product": !t "infix=prik",
+    "dot-product": !t "infix=prik| prik| prikket med",
     "downwards-diagonal-ellipsis": !t "infix=nedadgående diagonale prikker",
     "direct-product": !t "infix=direkte produkt",
     "element-of": !t "infix=element i",
@@ -363,7 +363,7 @@
 
     ## Other : Not tested, don't appear in https://w3c.github.io/mathml-docs/intent-core-concepts/
     "modified-variable": !t "silent= ",
-    "say-super": !t "infix=hævet| hævet| øvre indeks",   # used with 'mo' for superscripts (e.g, "<")
+    "say-super": !t "infix=øvre| øvre| øvre",   # used with 'mo' for superscripts (e.g, "<")
     "skip-super": !t "silent=",   # used with 'mo' for superscripts (e.g, "*")
     # Speech rules defined elsewhere: SharedRules/general.yaml (bigop-both, bigop-under).
     # "large-op": "infix=over || other=from,to",
@@ -406,8 +406,8 @@
     "denominator": !t "nævner",
     "root": !t "rod",                                        # phrase(the cube 'root' of x)
     "root index": !t "rodeksponent",                            # phrase(the 'root index' of the cube root of x is 3)
-    "subscript": !t "nedre indeks",                          # phrase(x with 'subscript' 2)
-    "superscript": !t "øvre indeks",                         # phrase(x with 'superscript' 2)
+    "subscript": !t "nedre",                          # phrase(x with 'subscript' 2)
+    "superscript": !t "øvre",                         # phrase(x with 'superscript' 2)
     "pre-subscript": !t "nedre venstre indeks",              # phrase(x with 'pre-subscript' 2)
     "pre-superscript": !t "øvre venstre indeks",             # phrase(x with 'pre-superscript' 2)
     "exponent": !t "eksponent",
