@@ -1,0 +1,1107 @@
+---
+- include: "../../definitions.yaml"
+# Lines starting with "#" are a comment
+# Each definition in this file is of the form
+#   name: [ "...", "..." "..." ],
+
+# IntentMappings Syntax:
+#
+# This section defines how each "intent" is spoken for various grammatical forms (fixities such as "prefix", "infix", "postfix", and "function"),
+#  along with supporting different verbosity levels.
+# The syntax is a little bit complicated, but allows a declarative syntax so you don't have to write as many rules.
+#
+# For each intent, you specify spoken forms for one or more fixities using the syntax below.
+#
+# - Each mapping has the form:
+#     "<intent>": "<fixity1>=<speech1> || <fixity2>=<speech2> || ...",
+#   Every alternative must name a fixity and use "="; the fixity requested when speaking selects one.
+#
+# - Separate multiple fixities with "||". Spaces are allowed around any delimiter for readability.
+# - Within a speech string, "|" selects the verbosity form:
+#     - one "|"  (two forms):   the first is 'terse', the second is used for 'medium' and 'verbose'
+#     - two "|"  (three forms): 'terse', 'medium', 'verbose', in that order
+#     - no "|":                 the same spoken form is used for all verbosity levels
+#
+# - Use semicolons ";" to divide opening; main; closing bracketing words within the name part,
+#   where such words make sense (a name with no ";" is just the main phrase).
+# - If an intent has multiple fixities but a definition does not specify one, the first fixity listed is chosen by default.
+#
+# Functions and argument glue (the part after the name):
+# - ":" separates the name/bracketing phrase from the argument-glue options that follow it.
+# - Arity template (two or more ":" options, or one option with ','-separated glue words): the
+#   number of glue words implies the arity, and the final argument is preceded by "of".
+#   Example: "sum: over: from,to"
+#      - 1 arg:  "sum of x"
+#      - 2 args: "sum over i of x"
+#      - 3 args: "sum from i to n of x"
+#   If no option matches the argument count, the arguments are separated with "comma".
+# - Binary separator (exactly one ":" option, no commas in it): after "of", that word joins the two args.
+#   Example: "quotient": "function=integer part: divided by" → "integer part of x divided by y"
+#   If there are not exactly two args, the arguments fall back to "comma".
+# - Paired "ratio-style" ("<name> : <glue> | <name2> : <glue2> | ..."): used when every "|"-separated
+#   piece is a single "name : glue" pair. Verbosity selects one pair, whose glue is the binary
+#   separator described above. Example: "ratio": "function=ratio : to | the ratio : to | the ratio : to"
+#
+# Conceptual grammar (with precedence):
+#
+#   IntentMappingsEntry ::= <intent> ":" <intent_speech>          # ":" is the YAML key/value separator
+#
+#   <intent_speech> ::= <fixity_speech> ( "||" <fixity_speech> )*
+#
+#   <fixity_speech> ::= <fixity> "=" <fixity_body>
+#
+#   <fixity> ::= "prefix" | "infix" | "postfix" | "function" | "nofix" | "silent"
+#
+#   <fixity_body> ::= <standard_body> | <paired_body>
+#
+#   # Standard form: a name/bracketing part, then ":"-separated argument-glue options.
+#   <standard_body> ::= <speech_part> ( ":" <arg_glue> )*
+#
+#   <speech_part> ::= <segment> [ ";" <segment> ";" <segment> ]   # 1 part: name; 3 parts: opening; main; closing
+#
+#   <segment>  ::= <word> [ "|" <word> [ "|" <word> ] ]           # terse | medium | verbose
+#
+#   <arg_glue> ::= <segment>                                      # a single glue word, or ","-separated arity words
+#
+#   # Paired "ratio-style" form: recognized only when every "|" piece is a single "name : glue" pair.
+#   <paired_body> ::= <pair> ( "|" <pair> )+
+#
+#   <pair> ::= <word> ":" <word>                                 # the glue <word> contains no ":"
+#
+#   <word> ::= text
+#
+# Precedence depends on the form:
+#   - Standard: split on ":" first (name vs. argument-glue options), then split each piece on "|"
+#     for terse|medium|verbose, and split only the name part on ";" for opening; main; closing.
+#   - Paired: split on "|" first into "name : glue" pairs, then verbosity selects one pair.
+#
+# Example:
+#   "absolute-value": "function= ; absolute value| the absolute value| the absolute value; end absolute value"
+#   "sum": "function=sum: over: from,to"
+#   "quotient": "function=integer part: divided by"
+#   "ratio": "function=ratio : to | the ratio : to | the ratio : to"  # verbosity of name:glue pairs
+#
+- IntentMappings: {
+
+    "binomial": !t "infix=binomialkoefficient; over; slut binomialkoefficient",
+
+    ### Functions and Inverses
+    # Speech rules for open-interval, open-closed-interval, closed-interval, and closed-open-interval
+    # are defined elsewhere: SharedRules/general.yaml (intervals).
+    "inverse":!t "function=invers || postfix=invers",
+
+    "domain": !t "function= ; definitionsmængden",
+    "codomain": !t "function= ; værdimængden",
+
+    "image":!t "function=billedmængden",
+    # Speech rules defined elsewhere: ClearSpeak_Rules.yaml and SimpleSpeak_Rules.yaml.
+    # "fraction":"function=fraction; over; end fraction",
+    "mixed-fraction":!t "infix=og", # NOTE: in website says function, but follow infix speech pattern
+    "quotient":!t "function=heltalsdelen: divideret med", # Norwegian: Not sure how to translate
+    "evaluated-at":!t "infix=evalueret i",
+    "remainder":!t "function=resten: divideret med",
+
+    "max":!t "function=maks",
+    "min":!t "function=min",
+
+    "power":!t "infix=opløftet til",
+    "root":!t "function=rod",
+
+    "greatest-common-divisor": !t "function=s f d: og| største fælles divisor: og",
+    "least-common-multiple":!t "function=m f m: og| mindste fælles multiplum: og", # In webpage typo "lest common"
+
+    "absolute-value": !t "function= ; den numeriske værdi; slut numerisk værdi",
+    "complex-conjugate":!t "function=den kompleks konjugerede",
+    "complex-arg":!t "function=argumentet",
+    "real-part": !t "function=realdelen",
+    "imaginary-part": !t "function=imaginærdelen",
+
+    "polar-coordinate":!t "function=polarkoordinat",
+    "spherical-coordinate":!t "function=sfærisk koordinat",
+    "cartesian-coordinate":!t "function=kartesisk koordinat",
+    "coordinate":!t "function=koordinat",
+    "floor":!t "function=gulvfunktionen",
+    "ceiling":!t "function=loftfunktionen",
+    "round":!t "function=afrundet værdi",
+    "fractional-part":!t "function=decimaldelen",
+
+    ### Calculus
+    # Speech rules defined elsewhere: SharedRules/calculus.yaml (definite-integral-intent, derivative-intent).
+    # "definite-integral":"function=integral over || function=integral from; to",
+    # "derivative":"function=the derivative; with respect to",
+    # Speech rules defined elsewhere: SharedRules/calculus.yaml (partial-derivative).
+    # "partial-derivative":"function=partial",
+
+    "limit": !t "prefix=grænseværdien når",
+    "tends-to":!t "infix=går mod",
+    "tends-to-from-above":!t "infix=går fra oven mod", # Norwegian: Works bad in Norwegian
+    "tends-to-from-below":!t "infix=går fra neden mod", # Norwegian: Works bad in Norwegian
+
+    ### Sets
+    "set": !t "function=mængden",
+    "set-difference":!t "function=mængdedifferens: og || infix=minus",
+    "complement":!t "function=komplementærmængden",
+    "empty-set":!t "nofix=den tomme mængde",
+    "cardinality":!t "function=kardinaliteten", # NOTE: does not have a defined speech template in website
+    "list":!t "function=liste",
+    "tuple": !t "function=tupel",
+
+    ### Sequence and Series
+    "sum": !t "function=sum: over: fra,til",
+    "product": !t "function=produkt: over: fra,til",
+
+    ### Elementary classical functions
+    "sine":!t "function=sin | sinus",
+    "cosine":!t "function=cos | cosinus", # Norwegian "cos" is not said correctly
+    "tangent":!t "function=tan | tangens",
+    "secant":!t "function=sek | sekant",
+    "cosecant":!t "function=cosec | cosekant",
+    "cotangent":!t "function=cotan | cotangens",
+
+    "arcsine":!t "function=arcsin | arcus sinus",
+    "arccosine":!t "function=arccos | arcus cosinus",
+    "arctangent":!t "function=arctan | arcus tangens",
+    "arcsecant":!t "function=arcsek | arcus sekant",
+    "arccosecant":!t "function=arc-cosec | arcus cosekant",
+    "arccotangent":!t "function=arc-cotan | arcus cotangens",
+
+    "hyperbolic-sine":!t "function=sin hyperbolicus | sinus hyperbolicus",
+    "hyperbolic-cosine":!t "function=cos hyperbolicus | cosinus hyperbolicus", # Norwegian: "cos" is not said correctly
+    "hyperbolic-tangent":!t "function=tan hyperbolicus | tangens hyperbolicus",
+    "hyperbolic-secant":!t "function=sek hyperbolicus | sekant hyperbolicus",
+    "hyperbolic-cosecant":!t "function=cosec hyperbolicus | cosekant hyperbolicus",
+    "hyperbolic-cotangent":!t "function=cotan hyperbolicus | cotangens hyperbolicus",
+
+    "arc-hyperbolic-sine":!t "function=arcus sinus hyperbolicus",
+    "arc-hyperbolic-cosine":!t "function=arcus cosinus hyperbolicus",
+    "arc-hyperbolic-tangent":!t "function=arcus tangens hyperbolicus",
+    "arc-hyperbolic-secant":!t "function=arcus sekant hyperbolicus",
+    "arc-hyperbolic-cosecant":!t "function=arcus cosekant hyperbolicus",
+    "arc-hyperbolic-cotangent":!t "function=arcus cotangens hyperbolicus",
+
+    "exponential":!t "function=eksponentialfunktionen",
+    "natural-logarithm": !t "function=l n| den naturlige logaritme",
+    "logarithm":!t "function=log | logaritmen", ##Check arity 2 
+
+    ### Statistics and Probability
+    "mean":!t "function=gennemsnit", 
+    "standard-deviation":!t "function=standardafvigelsen",
+    "variance":!t "function=variansen",
+    "median":!t "function=medianen",
+    "mode":!t "function=typetallet",
+
+    "conditional-probability":!t "function=sandsynligheden: givet", 
+
+    ### Linear Algebra
+    "vector": !t "function= ; vektor || prefix=vektor", # prefix not tested, also prefix not on webpage
+    "matrix":!t "function=matrix", # NOTE: Failing test, recheck
+    "determinant":!t "function=determinant",
+    "adjugate":!t "function=adjungeret",
+    "magnitude":!t "function=størrelsen",
+    "norm": !t "function=; normen; slut norm",
+    "span":!t "function=spannet",
+
+    "unit-vector":!t "prefix=enhedsvektor",
+
+    "identity-matrix":!t "nofix=enhedsmatrix", # NOTE: no function specified
+    "transpose":!t "postfix=transponeret || function=transponeret",
+    "dimensional-product":!t "infix=gange", # INFIX
+
+    ### Constants and Sets
+    "set-of-integers":!t "nofix=ℤ| mængden af alle hele tal",
+    "set-of-reals":!t "nofix=ℝ| mængden af alle reelle tal",
+    "set-of-rationals":!t "nofix=ℚ| mængden af alle rationale tal",
+    "set-of-natural-numbers":!t "nofix=ℕ| mængden af alle naturlige tal",
+    "set-of-complex-numbers":!t "nofix=ℂ| mængden af alle komplekse tal",
+    "set-of-primes":!t "nofix=ℙ| mængden af alle primtal",
+
+    ### Geometry
+    "line-segment":!t "prefix=linjestykke",
+    "directed-line-segment":!t "prefix=orienteret linjestykke", 
+    "line":!t "prefix=linje",
+    "ray":!t "prefix=stråle",
+    "arc":!t "prefix=bue",
+
+    "length":!t "function=længden",
+    "area":!t "function=arealet",
+
+    "point":!t "prefix=punkt",  ## NOTE: Has ??? for property in site. Should it be prefix? Or something else.
+
+    ### Separators
+    # Speech rules defined elsewhere: SharedRules/general.yaml (invisible-operator-intent).
+    # "invisible-separator": "silent=",
+    # "invisible-times": "silent=",
+    "time-separator":!t "infix=",
+
+    ### General Concepts 
+    # Speech rules defined elsewhere: SharedRules/general.yaml (blank-intent).
+    # "blank": "nofix=blank",
+    "fenced-group":!t "function=grupperet udtryk", # appears both under general concepts and grouping
+     # NOTE: in site mentions "the pair x and y", due to being defined as function, needs the "of" keyword
+    "ordered-pair": !t "function=parret: og", # Needs to be tested
+    # Simple last arg: "x sub k". Complex: "… end sub" (terse/medium) / "end subscript" (verbose) via infix-intent.
+    "indexed-by": !t "infix= ; sænket | sænket | nedre indeks; slut sænket| slut sænket| slut nedre indeks",
+    
+    "highlight":!t "postfix=fremhævet",
+    "least-common-denominator":!t "function=mindste fælles nævner",
+    "rate":!t "infix=per",
+    "translation":!t "function=translation med",
+    "constraint":!t "infix= ; med begrænsning; ", 
+    
+    "binomial-coefficient":!t "infix=over",
+    "pochhammer":!t "function=permutation",
+    "permutation-cycle":!t "function=cyklisk permutation",
+    "embellished-name":!t "infix=med bemærkning",
+
+    ### Grouping
+    "annotation":!t "infix= ; som er ;",              # NOTE: Follows the same order as indexed-by, in site listed as function. Should it be infix?
+    "braced-group":!t "function= ; gruppering; slut gruppering",  # NOTE: not tested, site is missing "of" keyword function introduces
+    # Speech rules defined elsewhere: SharedRules/general.yaml (repeating-decimal).
+    # "repeating-decimal":"function=repeating decimal",
+   
+    ### Other
+    ## Default fixity function
+    "curl": !t "function=curl | curlen",
+    "divergence": !t "function=div|divergensen",
+    "gradient": !t "function=gradienten",
+    "laplacian": !t "function=laplace",
+
+    ## Default fixity prefix
+    "angle": !t "prefix=vinkel",
+    "angle-measure": !t "prefix=vinkelmål",
+    "change": !t "prefix=ændring i",
+    "for-all": !t "prefix=for alle",
+    "measured-angle": !t "prefix=målt vinkel",
+    "not": !t "prefix=ikke",
+    "number-of": !t "prefix=antallet af",
+    "right-angle": !t "prefix=ret vinkel",
+    "square-root-of": !t "prefix=kvadratroden af",
+    "there-does-not-exist": !t "prefix=der eksisterer ikke",
+    "there-exists": !t "prefix=der eksisterer",
+    "there-exists-unique": !t "prefix=der eksisterer netop én", # "∃!"
+
+    ## Default fixity infix
+    "and": !t "infix=og",
+    "applied-to": !t "infix=anvendt på",
+    "approximately": !t "infix=cirka",
+    "congruent": !t "infix=kongruent med",
+    "cartesian-product": !t "infix=kartesisk produkt",
+    "composed-with": !t "infix=sammensat med",
+    "cross-product": !t "infix=kryds| krydsprodukt",
+    "defined-as": !t "infix=defineret som",
+    "divided-by": !t "infix=divideret med",
+    "divides": !t "infix=går op i",
+    "does-not-belong-to": !t "infix=tilhører ikke",
+    "does-not-divide": !t "infix=går ikke op i",
+    "dot-product": !t "infix=prik | skalarprodukt",
+    "downwards-diagonal-ellipsis": !t "infix=nedadgående diagonale prikker",
+    "direct-product": !t "infix=direkte produkt",
+    "element-of": !t "infix=element i",
+    "ellipsis": !t "infix=prik prik prik",
+    "equals": !t "infix=lig med",
+    "equivalent-to": !t "infix=ensbetydende med",
+    "evaluates-to": !t "infix=evalueres til",
+    "given": !t "infix=givet",
+    "greater-than": !t "infix=større end",
+    "greater-than-or-equal-to": !t "infix=større end eller lig med",
+    "identically-equals": !t "infix=identisk lig med",
+    "if-and-only-if": !t "infix=hvis og kun hvis",
+    "implies": !t "infix=medfører",
+    "inner-product": !t "infix=indre produkt",
+    "intersection": !t "infix=snit",
+    "less-than": !t "infix=mindre end",
+    "less-than-or-equal-to": !t "infix=mindre end eller lig med",
+    "list-separator": !t "infix=komma",
+    "maps-to": !t "infix=afbildes til",
+    "member-of": !t "infix=medlem af",
+    "minus-or-plus": !t "infix=minus eller plus",
+    "not-subset": !t "infix=ikke delmængde af",
+    "not-superset": !t "infix=ikke overmængde af",
+    "not-equal-to": !t "infix=ikke lig med",
+    "not-member-of": !t "infix=ikke medlem af",
+    "not-parallel-to": !t "infix=ikke parallel med",
+    "obtained-from": !t "infix=udledt fra",
+    "or": !t "infix=eller",
+    "outer-product": !t "infix=ydre produkt",
+    "parallel-to": !t "infix=parallel med",
+    "perpendicular": !t "infix=vinkelret på",
+    "plus": !t "infix=plus || prefix=plus", # Prefix not tested
+    "minus": !t "infix=minus || prefix=minus", # Prefix not tested
+    "plus-or-minus": !t "infix=plus eller minus",
+    "precedes": !t "infix=går forud for",
+    "proportional": !t "infix=proportional med",
+    "range-separator": !t "infix=til",
+    "ratio": !t "function=forholdet : til",
+    "similar": !t "infix=tilnærmelsesvis lig med",
+    "subset": !t "infix=delmængde af",
+    "subset-or-equal": !t "infix=delmængde af eller lig med",
+    "succeeds": !t "infix=følger efter",
+    "such-that": !t "infix=hvor",
+    "superset": !t "infix=overmængde af",
+    "superset-or-equal": !t "infix=overmængde af eller lig med",
+    "tilde": !t "infix=tilde",
+    "times": !t "infix=gange",
+    "union": !t "infix=forenet med",
+    "upwards-diagonal-ellipsis": !t "infix=opadgående diagonale prikker",
+    "vertical-ellipsis": !t "infix=lodrette prikker",
+    "xor": !t "infix=eksklusivt eller",
+
+    ## Default fixity postfix
+    "factorial": !t "postfix=fakultet",
+    "percent": !t "postfix=procent",
+
+    ## Default fixity nofix
+    "diameter":!t "nofix=diameter",
+    "distance":!t "nofix=afstand",
+    "probability":!t "nofix=P| sandsynlighed || function=sandsynlighed",
+    "radius":!t "nofix=r| radius",
+    "volume":!t "nofix=V| volumen || function=volumenet",
+    "exponential-e":!t "nofix=e",
+    "imaginary-i":!t "nofix=i",
+    "differential-d":!t "nofix=d",
+    "golden-ratio":!t "nofix=det gyldne snit",
+
+    ## Other : Not tested, don't appear in https://w3c.github.io/mathml-docs/intent-core-concepts/
+    "modified-variable": !t "silent= ",
+    "say-super": !t "infix=hævet| hævet| øvre indeks",   # used with 'mo' for superscripts (e.g, "<")
+    "skip-super": !t "silent=",   # used with 'mo' for superscripts (e.g, "*")
+    # Speech rules defined elsewhere: SharedRules/general.yaml (bigop-both, bigop-under).
+    # "large-op": "infix=over || other=from,to",
+    "lim-sup": !t "prefix=øvre grænse når",
+    "lim-inf": !t "prefix=nedre grænse når",
+    "logarithm-with-base": !t "prefix=log med grundtal| logaritmen med grundtal",
+    # Infix speech rules defined elsewhere: SharedRules/general.yaml (permutation) reverses the arguments.
+    # The active function mapping above handles the other fixity.
+    # "pochhammer": "infix=permutations of",
+    "trace": !t "function= ; sporet; slut spor",
+    "dimension": !t "function=; dimensionen; slut dimension",
+    "homomorphism": !t "function= ; homomorfi; slut homomorfi",
+    "kernel": !t "function= ; nulrummet; slut nulrummet",
+    
+    "chemistry-concentration": !t "function= ; koncentration| koncentrationen af | koncentrationen af; slut koncentration",
+  }
+
+- FunctionApplicationWordTil: {"domain", "codomain", "least-common-denominator", "kernel"}
+
+  # The connector word to say for functional 'IntentMappings' (in English, "of")
+  # This is likely the word used for U+2061 in unicode.yaml, but for technical reasons needs to be defined here
+  # vector of length=1 because scalars not supported
+- FunctionApplicationWord: ["af"]
+  # Names of functions that in terse mode don't say "of" (or it's equivalent in other languages)
+- TerseFunctionNames: {
+    "coordinate", "ratio", "polar-coordinate", "spherical-coordinate", "cartesian-coordinate"
+  }
+
+  
+# The words for navigation are here: navigate.yaml is shared by all languages (Rules/Languages/navigate.yaml).
+# The comments describe what each word or phrase is (see en/definitions.yaml for more about them).
+# !T marks a translation that was verified (most are from the navigate.yaml for this language that this replaces);
+# !t marks a translation that needs to be checked by a Norwegian (Bokmål) speaker.
+
+# The spoken names of the parts listed in NavigationParts (Rules/definitions.yaml). The keys are the English names.
+# A phrase can ask for another form of a name with {1:form}: the name is then looked up in 'PartNames:form'.
+- PartNames: {
+    "base": !t "grundtal",                                       # phrase(the 'base' of the power)
+    "numerator": !t "tæller",
+    "denominator": !t "nævner",
+    "root": !t "rod",                                        # phrase(the cube 'root' of x)
+    "root index": !t "rodeksponent",                            # phrase(the 'root index' of the cube root of x is 3)
+    "subscript": !t "nedre indeks",                          # phrase(x with 'subscript' 2)
+    "superscript": !t "øvre indeks",                         # phrase(x with 'superscript' 2)
+    "pre-subscript": !t "nedre venstre indeks",              # phrase(x with 'pre-subscript' 2)
+    "pre-superscript": !t "øvre venstre indeks",             # phrase(x with 'pre-superscript' 2)
+    "exponent": !t "eksponent",
+    "lower limit": !t "nedre grænse",                        # phrase(the 'lower limit' of the integral is zero)
+    "upper limit": !t "øvre grænse",                         # phrase(the 'upper limit' of the integral is one)
+    "under limit": !t "nedre grænse",
+    "divisor": !t "divisor",
+    "result": !t "kvotient",                                 # the result of a long division
+    "dividend": !t "dividend",
+  }
+
+# The phrases used by navigate.yaml (and elem-math.yaml). {1}, {2}, ... are replaced by the numbers or words described in the comments.
+# A phrase can ask for another form of a word with {1:form} (see the forms of PartNames and ColumnsPlace).
+- Phrases: {
+    # ------ Echo of the navigation command (the key is the name of the command) -------
+    "ZoomIn": !t "zoom ind",
+    "ZoomOut": !t "zoom ud",
+    "ZoomInAll": !t "zoomet helt ind",
+    "ZoomOutAll": !t "zoomet helt ud",
+    "MoveNext": !t "gå højre",
+    "MovePrevious": !t "gå venstre",
+    "MoveStart": !t "gå til starten af udtrykket",
+    "MoveEnd": !t "gå til slutningen af udtrykket",
+    "MoveLineStart": !t "gå til starten af rækken",
+    "MoveLineEnd": !t "gå til slutningen af rækken",
+    "MoveCellNext": !t "gå højre",                           # to the next cell in a table
+    "MoveCellPrevious": !t "gå venstre",                     # to the previous cell in a table
+    "MoveCellUp": !t "gå op",                               # to the cell above in a table
+    "MoveCellDown": !t "gå ned",                             # to the cell below in a table
+    "ReadNext": !t "læs højre",
+    "ReadPrevious": !t "læs venstre",
+    "ReadCurrent": !t "læs nuværende",
+    "ReadCellCurrent": !t "læs nuværende celle",             # in a table
+    "DescribeNext": !t "beskriv højre",
+    "DescribePrevious": !t "beskriv venstre",
+    "DescribeCurrent": !t "beskriv nuværende",
+    "SetPlacemarker": !t "sæt pladsmærke {1}",             # {1} is the placeholder's number
+    "MoveToPlacemarker": !t "gå til pladsmærke {1}",
+    "ReadPlacemarker": !t "læs pladsmærke {1}",
+    "DescribePlacemarker": !t "beskriv pladsmærke {1}",
+
+    "ZoomedInAll": !t "zoomet helt ind",                     # can't zoom in any more
+    "ZoomedOutAll": !t "zoomet helt ud",                     # can't zoom out any more
+    "ZoomedToFirstCharacter": !t "zoomet ind til første tegn",
+    "ZoomedToCharacter": !t "zoomet ind til tegn",
+    "ZoomedToColumn": !t "zoomet ind til {1}",               # {1} is a word from ColumnsPlace
+    "ZoomedToPowerColumn": !t "zoomet ind til pladsen for ti opløftet til {1}", # {1} is a number
+
+    # ------ Undo of a command -------
+    "UndoZoomIn": !t "fortryd zoom ind",
+    "UndoZoomOut": !t "fortryd zoom ud",
+    "UndoZoomInAll": !t "fortryd zoom helt ind",
+    "UndoZoomOutAll": !t "fortryd zoom helt ud",
+    "UndoMovePrevious": !t "fortryd gå venstre",
+    "UndoMoveNext": !t "fortryd gå højre",
+    "UndoNone": !t "ingen tidligere kommandoer",
+
+    # ------ Moving in, out, etc., of a notation such as a fraction: {1} is a word from PartNames -------
+    "in": !t "i {1}",                                        # phrase('in' the denominator)
+    "out": !t "ud af {1}",                                   # phrase('out of' the denominator)
+    "start": !t "start på {1}",                              # phrase('start of' the denominator)
+    "end": !t "slut på {1}",                                # phrase('end of' the denominator)
+    "start:equation": !t "start på ligning {1}",
+    "end:equation": !t "slut på ligning {1}",
+    "start:line": !t "start på række {1}",
+    "end:line": !t "slut på række {1}",
+    "start:case": !t "start på tilfælde {1}",
+    "end:case": !t "slut på tilfælde {1}",
+    # ... when there is no name for the part, {1} is the part's number
+    "in:part": !t "i del {1}",
+    "out:part": !t "ud af del {1}",
+    "start:part": !t "start på del {1}",
+    "end:part": !t "slut på del {1}",
+    # ... for the rows of elementary math, {1} is the row's number
+    "in:row": !t "i række {1}",
+    "out:row": !t "ud af række {1}",
+    "start:row": !t "start på række {1}",
+    "end:row": !t "slut på række {1}",
+    # ... for a notation, {1} is the name of the intent such as 'absolute value'
+    "in:intent": !t "i {1}",
+    "out:intent": !t "ud af {1}",
+    "start:intent": !t "start på {1}",
+    "end:intent": !t "slut på {1}",
+
+    # ------ Can't move in the requested direction -------
+    "CannotMoveNext": !t "kan ikke gå højre",
+    "CannotMovePrevious": !t "kan ikke gå venstre",
+    "CannotReadNext": !t "kan ikke læse højre",
+    "CannotDescribeNext": !t "kan ikke beskrive højre",
+    "CannotReadPrevious": !t "kan ikke læse venstre",
+    "CannotDescribePrevious": !t "kan ikke beskrive venstre",
+    "CannotMoveCellNext": !t "kan ikke gå højre",
+    "CannotMoveCellPrevious": !t "kan ikke gå venstre",
+    "CannotMoveCellUp": !t "kan ikke gå op",
+    "CannotMoveCellDown": !t "kan ikke gå ned",
+    "StartOfMath": !t "start på udtryk",
+    "EndOfMath": !t "slut på udtryk",
+
+    # ------ Tables and elementary math -------
+    "Row": !t "række {1}",                                     # {1} is a number
+    "Row:equation": !t "ligning {1}",                            # a row of a system of equations
+    "Row:line": !t "række {1}",                                    # a row of lines (e.g., a derivation)
+    "Row:case": !t "tilfælde {1}",                               # a row of cases (a piecewise function)
+    "Column": !t "kolonne {1}",                              # {1} is a number
+    "NotInTable": !t "ikke i tabel",
+    "NoNextRow": !t "ingen flere rækker",
+    "NoPreviousRow": !t "ingen foregående rækker",
+    "NoNextColumn": !t "ingen flere kolonner",
+    "NoPreviousColumn": !t "ingen foregående kolonner",
+    "MoveToNextRow": !t "gå til næste række",
+    "MoveToPreviousRow": !t "gå til forrige række",
+    "MoveToNextColumn": !t "gå til næste kolonne",
+    "MoveToPreviousColumn": !t "gå til forrige kolonne",
+
+    # ------ Elementary math: for PlaceColumn and ...InColumn, the column is a word from ColumnsPlace (e.g., 'tens') -------
+    "PlaceColumn": !t "{1}",                                 # phrase(the tens 'column')
+    "InPlaceColumn": !t "på {1}",                            # {1} is a word from ColumnsPlace (e.g., after a number)
+    "InColumnNumber": !t "i kolonne {1}",                    # {1} is a number (when the columns aren't place values)
+    "DigitInColumn": !t "{1} på {2}",                        # {1} is the digit (or digits), {2} is the column
+    "CrossedOutDigitInColumn": !t "overstreget {1} på {2}",  # a digit that is crossed out (by the carry above it)
+    "CrossedOutDigit": !t "overstreget {1}",
+    "CarryInColumn": !t "{1} i mente på {2}",
+    "CrossoutCarryInColumn": !t "overstregning og {1} i mente på {2}",
+    "NothingInColumn": !t "intet på {1}",
+    "NoCarryInColumn": !t "intet i mente på {1}",
+    "CrossoutInColumn": !t "overstregning på {1}",            # the digit is crossed out, but there is no carry
+    "NoCrossoutOrCarryInColumn": !t "ingen overstregning eller tal i mente på {1}",
+    # ... if there is no name for the column
+    "DigitInColumnNumber": !t "{1} i kolonne {2}",           # {1} is the digit (or digits), {2} is a number
+    "CrossedOutDigitInColumnNumber": !t "overstreget {1} i kolonne {2}",
+    "CarryInColumnNumber": !t "{1} i mente i kolonne {2}",
+    "CrossoutCarryInColumnNumber": !t "overstregning {1} i mente i kolonne {2}",
+    "Carry": !t "{1} i mente ",                                 # {1} is what is carried
+    "CrossoutCarry": !t "overstregning og {1} i mente",
+    "NothingInColumnNumber": !t "intet i kolonne {1}",   # {1} is a number
+    "Nothing": !t "intet",                               # there is nothing in the current row
+    "NoCarryInColumnNumber": !t "intet i mente i kolonne {1}",
+    "CrossoutInColumnNumber": !t "overstregning i kolonne {1}",
+    "NoCrossoutOrCarryInColumnNumber": !t "ingen overstregning eller tal i mente i kolonne {1}",
+    "EqualsLine": !t "er lig med",                               # the line above the answer
+    # ... the parts of a long division are named instead of numbered
+    "Divisor": !t "divisor",                                 # phrase(zoomed in to the 'divisor' of a long division problem)
+    "Result": !t "kvotient",                                 # the result of a long division
+    "Dividend": !t "dividend",
+    # ... symbols that are drawn between the parts of a long division on one line (e.g., in ':right=right')
+    "LongDivDividedBy": !t "divideret med",                        # the ':' between the dividend and the divisor
+    "LongDivEquals": !t "er lig med",                            # the '=' before the result
+
+    # ------ Modes of navigation -------
+    "EnhancedMode": !t "udvidet tilstand",
+    "SimpleMode": !t "enkel tilstand",
+    "CharacterMode": !t "symboltilstand",
+    "SpeakAfterMove": !t "læs udtryk efter navigation",
+    "OverviewAfterMove": !t "oversigt over udtryk efter navigation",
+
+    # ------ Where am I -------
+    "Inside": !t "inde i",                                     # phrase('inside' a big expression)
+    "InsideNothingMore": !t "ikke inde i mere",
+  }
+
+# =============================================================================
+# Units and currency
+# =============================================================================
+# Spoken names for measures come from these maps. Keys are the MathML leaf text
+# (symbol or abbreviation); values are the spoken *singular* base word.
+#
+# Lookup order for a unit token (speech rules / canonicalize):
+#   1. SIUnits
+#   2. UnitsWithoutPrefixes
+#   3. EnglishUnits   (English-only; leave empty in other languages)
+#   4. SIPrefixes + SIUnits  (e.g. "km" → "kilo" + "metre"; "da" is two letters)
+# Currency symbols use CurrencySymbols (e.g. "$" → "dollar").
+#
+# Once the singular base word is known, speech uses UnitNumber(.) to choose
+# singular vs plural (one / few / many), then PluralForms (or PluralDefaultFromEnding /
+# PluralSpellingDefaultSuffix) when it is not "one". For "1" before a unit or currency,
+# languages with gender may also consult UnitGender / OneBeforeUnit (see Gender
+# below). English has no gender agreement, so "1" is spoken normally.
+#
+# --- Singular vs plural (one / few / many) ---
+# PluralSystem (see Rules/definitions.yaml) selects how integers map to one/few/many:
+#   - one_many      — 1 → "one", anything else → "many"   (English default; inherited)
+#   - one_few_many  — 1 → "one"; 2–4 (except 12–14) → "few"; else "many"  (pl, ru, …)
+# UnitNumber(node) returns that value for a unit/currency leaf, then applies compound
+# position from CompoundUnitPlural / NumberlessUnitPlural / VariableBeforeUnitPlural
+# (Rules/definitions.yaml):
+#   - last (default) — last counted-side factor takes the category (en, …)
+#   - first           — first counted-side factor (es, pt)
+#   - all             — every factor, including the "per" side (fr)
+#   - none            — every factor stays "one" after a numeral (hu with a number)
+# NumberlessUnitPlural is used when there is no coefficient at all (bare m/s); "same"
+# (default) reuses CompoundUnitPlural. VariableBeforeUnitPlural covers an identifier
+# coefficient (x m, x_i kg·m/s); "same" (default) reuses CompoundUnitPlural with
+# category "many". Hungarian sets NumberlessUnitPlural to last so a bare head can be
+# plural while counted forms and "x méter" stay singular (CompoundUnitPlural none).
+# Languages that need per-word exceptions (de/nl) or a different case/form without a
+# number (fi partitive vs nominative; pl/ru genitive vs nominative) stay on the
+# defaults — these keys alone cannot express those shifts.
+# A real count of one forces every factor to "one". Per-side factors with no local
+# count stay "one" unless the active policy is all.
+# Speech rules typically:
+#   UnitNumber = "one"  → speak the singular base word from the unit/currency map
+#   otherwise           → PluralForms[base word] if listed, else PluralDefaultFromEnding /
+#                         PluralSpellingDefaultSuffix (English: empty ByFinal + suffix "s")
+# Irregulars and words that stay the same in the plural go in PluralForms below
+# (keyed by the *spoken singular* base word, not the symbol). Languages with
+# one_few_many often also have PluralGenitive (or similar) for "many".
+#
+# Examples (English, PluralSystem one_many):
+#   UnitNumber = "one" (singular base word as spoken):
+#     1 m   → "1 metre"     (SIUnits "m" → "metre")
+#     $1    → "1 dollar"    (CurrencySymbols "$" → "dollar")
+#   UnitNumber ≠ "one" (plural form):
+#     3 m   → "3 metres"    (no PluralForms entry → default append "s")
+#     3 ft  → "3 feet"      (PluralForms "foot" → "feet")
+#
+# --- Gender (numeral–noun agreement for "1") ---
+# Gender attaches to the spoken singular base word (after SIUnits / CurrencySymbols
+# resolution), not to the symbol. Exception lists must only contain base words that
+# already appear as *values* in SIUnits / UnitsWithoutPrefixes / EnglishUnits /
+# CurrencySymbols (or the language’s equivalents)—not a general dictionary.
+#
+# GenderSystem (vec, like PluralSystem) chooses the default policy:
+#   - none            — no gender; UnitGender returns "" (English, zh, ja, …)
+#   - ending          — last letter of the last token via GenderDefaultFromEnding,
+#                       else GenderDefault (es, pt, …)
+#   - neuter_list     — common unless the *symbol* is in NeuterUnits /
+#                       NeuterUnitsWithoutPrefixes / CurrencySymbolsNeuter (nb, sv)
+#   - explicit_only   — GenderDefault unless listed in exception maps (de, fr, …)
+# Omit GenderSystem or use ["none"] when unused. Empty exception maps are fine.
+#
+# Ending map + default (for GenderSystem ending / as fallback for explicit_only):
+#   GenderDefaultFromEnding: { "a": "feminine" }   # final letter → gender
+#   GenderDefault: ["masculine"]
+#
+# Exception lists (spoken base words only), as needed per language:
+#   FeminineUnitWords / MasculineUnitWords / NeuterUnitWords
+#   FeminineCurrencyWords / MasculineCurrencyWords / NeuterCurrencyWords
+# Multiword base words ("degree celsius", "atomic mass unit"): gender uses the last
+# token’s ending unless the full base word is listed as an exception.
+#
+# How to speak "1" before the unit/currency (when gender is used):
+#   OneBeforeUnit: { "masculine": "un", "feminine": "una", "neuter": "ett", "common": "en" }
+# Missing key or GenderSystem none → fall back to normal number speech ("1" / NumbersOnes).
+#
+# Examples (Spanish-style GenderSystem ending + OneBeforeUnit un/una):
+#   Common case (GenderDefaultFromEnding / GenderDefault):
+#     1 m  → "metro" ends in "o" → not in map → GenderDefault masculine → "un metro"
+#     1 cd → "candela" ends in "a" → feminine → "una candela"
+#   Exception (listed override; "día" ends in "a" but is masculine):
+#     MasculineUnitWords includes "día" → "un día"  (not "una día")
+#
+# --- Default plural spelling (when PluralForms has no entry) ---
+#   PluralDefaultFromEnding: { "r": "es", "l": "es" }  # final letter → suffix
+#   PluralSpellingDefaultSuffix: ["s"]               # otherwise append this
+# Example (Spanish): "dólar" → "dólares"; "metro" → "metros"; "gray" → "grays".
+# Irregulars stay in PluralForms ("lumen" → "lúmenes").
+#
+# English: GenderSystem is none; do not add OneBeforeUnit or gender exception lists
+# unless agreement is intentionally introduced later. Plural spelling inherits
+# PluralSpellingDefaultSuffix "s" with an empty PluralDefaultFromEnding map.
+# =============================================================================
+
+- SIPrefixes: {
+    "Q": !t "quetta", "R": !t "ronna", "Y": !t "yotta", "Z": !t "zetta", "E": !t "exa", "P": !t "peta", "T": !t "tera", "G": !t "giga", "M": !t "mega", "k": !t "kilo", "h": !t "hekto", "da": !t "deka",
+    "d": !t "deci", "c": !t "centi", "m": !t "milli", "µ": !t "mikro", "μ": !t "mikro", "n": !t "nano", "p": !t "pico", "f": !t "femto", "a": !t "atto", "z": !t "zepto", "y": !t "yocto", "r": !t "ronto", "q": !t "quecto"
+  }
+
+# Units that accept SI prefixes (symbol → spoken singular base word).
+# this is a list of all units that accept SIPrefixes
+# from www.bipm.org/documents/20126/41483022/SI-Brochure-9-EN.pdf
+#   Prefixes may be used with any of the 29 SI units with special names
+#   The SI prefixes can be used with several of accepted units, but not, for example, with the non-SI units of time.
+- SIUnits: {
+    # base units
+    "A": !t "ampere",
+    "cd": !t "candela",
+    "K": !t "kelvin", "K": !t "kelvin", # U+212A
+    "g": !t "gram",
+    "m": !t "meter",     # British spelling works for US also
+    "mol": !t "mol",
+    "s": !t "sekund", "sek": !t "sekund",  # "sec" not actually legal
+
+    # derived units
+    "Bq": !t "becquerel",
+    "C": !t "coulomb",
+    "°C": !t "grad celsius", "℃": !t "grad celsius", # should only take negative powers
+    "F": !t "farad",
+    "Gy": !t "gray",
+    "H": !t "henry",
+    "Hz": !t "hertz",
+    "J": !t "joule",
+    "kat": !t "katal",
+    "lm": !t "lumen",
+    "lx": !t "lux",
+    "N": !t "newton",
+    "Ω": !t "ohm", "Ω": !t "ohm",       # Greek Cap letter, U+2126 OHM SIGN
+    "Pa": !t "pascal",
+    "S": !t "siemens",
+    "Sv": !t "sievert",
+    "T": !t "tesla",
+    "V": !t "volt",
+    "W": !t "watt",
+    "Wb": !t "weber",
+
+    # accepted (plus a few variants) that take SI prefixes
+    "l": !t "liter", "L": !t "liter", "ℓ": !t "liter",  # Should only take negative powers; British spelling works for US also
+    "t": !t "ton",           # should only take positive powers
+    "Da": !t "dalton",
+    "Np": !t "neper",               # should only take negative powers
+    "u": !t "atommasseenhed",     # 'u' is correct: https://en.wikipedia.org/wiki/Dalton_(unit)
+    "eV": !t "elektronvolt",
+    "rad": !t "radian",             # should only take negative powers
+    "sr": !t "steradian",          # should only take negative powers   
+    "Wh": !t "watt-time",   
+  
+    # others that take a prefix
+    "a": !t "år",               # should only take positive powers
+    "as": !t "buesekund",          # see en.wikipedia.org/wiki/Minute_and_second_of_arc
+
+    # technically wrong, but used in practice with SI Units
+    "b": !t "bit",               # should only take positive powers
+    "B": !t "byte",              # should only take positive powers
+    "Bd": !t "baud",             # should only take positive powers
+  }
+
+
+# Units that do not take SI prefixes (symbol → spoken singular base word).
+- UnitsWithoutPrefixes: {
+    # time
+    "″": !t "sekund", "\"": !t "sekund",
+    "′": !t "minut", "'": !t "minut", "min": !t "minut",
+    "h": !t "time", "hr": !t "time", "Hr": !t "time", "t": !t "time",     #NORWEGIAN: t is often used for hour, but t is officially the symbol for "tonn". Added to rule "per-fraction" in SimpleSpeak and ClearSpeak
+    "d": !t "dag", "dy": !t "dag",                                
+    "w": !t "uge", "wk": !t "uge",                    
+    "y": !t "år", "yr": !t "år",                                  
+
+    # angles
+    "°": !t "grad", "deg": !t "grad", # should only take negative powers
+    "arcmin": !t "bueminut",                                  
+    "amin": !t "bueminut",                                   
+    "am": !t "bueminut",                                      
+    "MOA": !t "bueminut",                                    
+    "arcsec": !t "buesekund",
+    "asec": !t "buesekund",
+
+    # distance
+    "au": !t "astronomisk enhed", "AU": !t "astronomisk enhed", "a.u.": !t "astronomisk enhed",
+    "ltyr": !t "lysår", "ly": !t "lysår", "l.y.": !t "lysår",
+    "pc": !t "parsec",
+    "Å": !t "ångstrøm", "Å": !t "ångstrøm",           # U+00C5 and U+212B
+    "fm": !t "fermi",                              #Norwegian: F is the official symbol for "fermi", but this is also the symbol for "Farad"...
+
+    # others
+    "ha": !t "hektar",
+    # "B": "bel",    # "B" more commonly means bytes
+    "dB": !t "decibel", # already logarithmic, so not used with SI prefixes
+
+    "amu": !t "atommasseenhed",
+    "atm": !t "atmosfære",
+    "bar": !t "bar",
+    "cal": !t "kalori",
+    "Ci": !t "curie",
+    "grad": !t "gon",                                        
+    "M": !t "molar",
+    "R": !t "røntgen",
+    "rpm": !t "omdrejning per minut",
+    "℧": !t "m-h-o",
+    "dyn": !t "dyn",
+    "erg": !t "erg",
+
+    # powers of 2 used with bits and bytes
+    "Kib": !t "kibibit", "Mib": !t "mebibit", "Gib": !t "gibibit", "Tib": !t "tebibit", "Pib": !t "pebibit", "Eib": !t "exbibit", "Zib": !t "zebibit", "Yib": !t "yobibit",
+    "KiB": !t "kibibyte", "MiB": !t "mebibyte", "GiB": !t "gibibyte", "TiB": !t "tebibyte", "PiB": !t "pebibyte", "EiB": !t "exbibyte", "ZiB": !t "zebibyte", "YiB": !t "yobibyte",
+  }
+
+# Imperial / US customary (and similar) units. English-only; leave empty elsewhere.
+  # not necessarily! imperial units can still occur in e.g. Swedish textbooks: "Exercise: convert this into proper units", also some are usen in Swedish cook-books. /Tim
+- EnglishUnits: {
+    # length
+    "in": !t "tomme",
+    "ft": !t "fod",
+    "mi": !t "mile",
+    "rd": !t "rod",
+    "li": !t "link",
+    "ch": !t "chain",
+
+    # area
+    "sq in": !t "kvadrattomme", "sq. in": !t "kvadrattomme", "sq. in.": !t "kvadrattomme",
+    "sq ft": !t "kvadratfod", "sq. ft": !t "kvadratfod", "sq. ft.": !t "kvadratfod",
+    "sq yd": !t "kvadratyard", "sq. yd": !t "kvadratyard", "sq. yd.": !t "kvadratyard",
+    "sq mi": !t "kvadratmile", "sq. mi": !t "kvadratmile", "sq. mi.": !t "kvadratmile",
+    "ac": !t "acre",
+    "FBM": !t "board foot",
+
+    # volume
+    "cu in": !t "kubiktomme", "cu. in": !t "kubiktomme", "cu. in.": !t "kubiktomme",
+    "cu ft": !t "kubikfod", "cu. ft": !t "kubikfod", "cu. ft.": !t "kubikfod",
+    "cu yd": !t "kubikyard", "cu. yd": !t "kubikyard", "cu. yd.": !t "kubikyard",
+    "bbl": !t "tønde", "BBL": !t "tønde",
+    "pk": !t "peck",
+    "bu": !t "bushel",
+    "tsp": !t "teske", "tsk": !t "teske", "ts": !t "teske",
+    "tbl": !t "spiseske", "tbsp": !t "spiseske", "ss": !t "spiseske",
+
+    # liquid
+    "fl dr": !t "fluid dram",
+    "fl oz": !t "fluid ounce",
+    "gi": !t "gill",
+    "cp": !t "kop", "cup": !t "kop",
+    "pt": !t "pint",
+    "qt": !t "quart",
+    "gal": !t "gallon",
+
+    # weight
+    "gr": !t "grain",
+    "dr": !t "dram",
+    "oz": !t "ounce", "℥": !t "ounce",
+    "lb": !t "pund",
+    "cwt": !t "hundredweight",
+    "dwt": !t "pennyweight",
+    "oz t": !t "ounce troy",
+    "lb t": !t "pound troy",
+
+    # energy
+    "hp": !t "hestekraft", "hk": !t "hestekraft",
+    "BTU": !t "B-T-U",
+    "°F": !t "grad fahrenheit", "℉": !t "grad fahrenheit",
+
+    # other
+    "mph": !t "mile per hour",
+    "mpg": !t "mile per gallon",
+  }
+  
+# Currency symbol → spoken singular base word. Same UnitNumber / PluralForms path as units.
+- CurrencySymbols: {
+    "$": !t "dollar", "¢": !t "cent", "€": !t "euro", "£": !t "pund", "₡": !t "colón", "₤": !t "lira", "₨": !t "rupee",
+    "₩": !t "won", "₪": !t "ny shekel", "₱": !t "peso", "₹": !t "indisk rupee", "₺": !t "tyrkisk lira", "₿": !t "bitcoin", "kr": !t "krone", "kr.": !t "krone", "DKK": !t "dansk krone", "NOK": !t "norsk krone", 
+    # could add more currencies...
+  }
+
+# Norwegian: Added this set because we differentiate between masculine and neuter currencies.
+- CurrencySymbolsNeuter: {
+    "£": !t "pund",
+  }
+
+# Irregular or invariant plurals of spoken singular base words (from the maps above).
+# Used when UnitNumber is not "one". Anything omitted gets the language default
+# (English: append "s"). Do not key these by symbol ("m"); key by base word ("metre").
+- PluralForms: {
+  # SWEDISH: this should be complete. Units not listed here are not modified when pluralised. /Tim
+    "sekund": "sekunder",
+    "grad celsius": "grader celsius",
+    "atommasseenhed": "atommasseenheder",
+    "radian": "radianer",
+    "steradian": "steradianer",
+    "buesekund": "buesekunder",
+    #"bit": "bits",
+    #"byte": "bytes",
+    "baud": "baud",
+    "minut": "minutter",
+    "time": "timer",
+    "dag": "dage",
+    "uge": "uger",
+    "grad": "grader",
+    "bueminut": "bueminutter",
+    "astronomisk enhed": "astronomiske enheder",
+    "atmosfære": "atmosfærer",
+    "kalori": "kalorier",
+    #"kibibit": "kibibits", 
+    #"mebibit": "mebibits", 
+    #"gibibit": "gibibits", 
+    #"tebibit": "tebibits",
+    #"pebibit": "pebibits",
+    #"exbibit": "exbibits", 
+    #"zebibit": "zebibits", 
+    #"yobibit": "yobibits",
+    #"kibibyte": "kibibytes",
+    #"mebibyte": "mebibytes",
+    #"gibibyte": "gibibytes", 
+    #"tebibyte": "tebibytes",
+    #"pebibyte": "pebibytes", 
+    #"exbibyte": "exbibytes", 
+    #"zebibyte": "zebibytes",
+    #"yobibyte": "yobibytes",
+    "mile": "miles",
+    "rod": "rods",
+    "link": "links",
+    "chain": "chains",
+    "kvadratmile": "kvadratmiles",
+    "acre": "acres",
+    "bushel": "bushels",
+    "teske": "teskeer",
+    "spiseske": "spiseskeer",
+    #"fluid dram": "fluid drams",
+    "fluid ounce": "fluid ounces",
+    "ounce": "ounces",
+    "kop": "kopper",
+    "pint": "pints",
+    "quart": "quarts",
+    "grain": "grains",
+    #"hundredweight": "hundredweights",
+    #"pennyweight": "pennyweights",
+    "hestekraft": "hestekræfter",
+    "grad fahrenheit": "grader fahrenheit",
+    "mile per hour": "miles per hour",
+    "mile per gallon": "miles per gallon",
+    "tomme": "tommer",
+    "kvadrattomme": "kvadrattommer",
+    "kubiktomme": "kubiktommer",
+    "omdrejning per minut": "omdrejninger per minut",
+    "curie": "curie",
+    "år": "år",
+    "indisk rupee": "indiske rupees",
+    "tyrkisk lira": "tyrkiske lira",
+    "bitcoin": "bitcoins",
+    "krone": "kroner",
+    "norsk krone": "norske kroner",
+    "dansk krone": "danske kroner",
+    
+  }
+
+- NumberlessUnitPlural: ["none"]
+
+# Norwegian uses common vs neuter for “1” before units/currencies (`ett` vs digit/`en`).
+- GenderSystem: ["neuter_list"]
+- OneBeforeUnit: {
+    "neuter": !t "et",
+    # non-neuter keeps the digit "1" (missing key → OneForUnit fallback)
+  }
+
+- NeuterUnits: {
+    #SIUnits
+    "g","mol", "s", "sek", "t", "a", "as"
+  }
+    
+- NeuterUnitsWithoutPrefixes: {
+    #UnitsWithoutPrefixes
+    "″", "\"",
+    "′", "'", "min",
+    "y", "yr",
+    "arcmin", "amin", "am", "MOA":,                                    
+    "arcsec", "asec",
+    "ltyr", "ly", "l.y.",
+    "ha",
+    
+    #EnglishUnits
+    "bbl", "BBL", "lb",
+  }
+
+    # stop when regularity begins
+- OrdinalFractionalDenominatorsForUnits: {
+         "0": !t "", "1": !t "", "2": !t "halve", "3": !t "tredjedels", "4": !t "fjerdedels", "5": !t "femtedels",
+         "6": !t "sjettedels", "7": !t "syvendedels", "8": !t "ottendedels", "9": !t "niendedels", "10": !t "tiendedels",
+    }
+
+# ----------------  Cardinal and Ordinal Numbers  --------------------------
+# The following definitions are used to convert numbers to words
+# The are mainly used for ordinals, of which there are two cases:
+# 1. Regular ordinals: first, second, third, ...
+# 2. Ordinals used in the denominator of fractions (e.g, one half, one third)
+#    When used in the denominator of fractions, a plural version might be
+#    used (e.g., two halves, two thirds)
+# Although a lot of languages are regular after a few entries, for generality,
+# the following lists should be filled out even though they are the same
+# or easily derived from others in many languages (e.g, an 's' is added for plurals).
+# The larger ordinal numbers (e.g, millionth) is used when there are only
+# '0's after that decimal place (e.g., 23000000).:w
+
+# All definitions start 0, 10, 100, etc.
+
+# The definitions for the "ones" should extend until a regular pattern begins
+#   The minimum length is 10.
+
+# NORWEGIAN: The pattern for fraction is not correct. 
+# 1/20 = "1 tjuende". Needs a number set for NumbersOrdinalFractionalTens. ("tidel", "tjuedel"...)
+# 2/24 = "2 tjue fjerde". The set NumbersOrdinalPluralOnes should be changed to ("", "endeler", "todeler", "tredeler"...)
+# 1/100 = "1 hundrede". Needs a number set for NumbersOrdinalFractionalHundreds". ("hundredel", "to hundredel"...)
+# 1/1000 = "1 én tusende". Needs number set for NumbersOrdinalFractionalLargeNumbers, and "én" should be removed. ("tusendel", "milliondel"...)
+# 2/1000 = "2 én tusendeler". Needs to remove "én".
+# 2/1008 = "2 én tusen åttende"
+
+# For English, a regular pattern starts at twenty
+# NORWEGIAN: Added in front of the numbers in "NumbersOrdinalLarge" and "NumbersLarge". Easiest to just remove "én", but you will probably never see these big ordinal numbers. 
+- NumbersOnes: [
+        "nul", "en", "to", "tre", "fire", "fem", "seks", "syv", "otte", "ni", "ti", "elleve", "tolv", "tretten", "fjorten", "femten", "seksten", "sytten", "atten", "nitten"
+    ]
+
+- NumbersOrdinalOnes: [
+        "nulte", "første", "anden", "tredje", "fjerde", "femte", "sjette", "syvende", "ottende", "niende", "tiende", "ellevte", "tolvte", "trettende", "fjortende", "femtende", "sekstende", "syttende", "attende", "nittende"
+    ]
+
+# NORWEGIAN: Should be changed to "", "endeler", "todeler"...Then, for example, the fraction 2/24 will be "2 tjue firedeler"
+- NumbersOrdinalPluralOnes: [
+        "nulte", "første", "anden", "tredje", "fjerde", "femte", "sjette", "syvende", "ottende", "niende", "tiende", "ellevte", "tolvte", "trettende", "fjortende", "femtende", "sekstende", "syttende", "attende", "nittende"
+    ]
+
+    # stop when regularity begins
+- NumbersOrdinalFractionalOnes: [
+        "nultedel", "hel", "halv", "tredjedel", "fjerdedel", "femtedel", "sjettedel", "syvendedel", "ottendedel", "niendedel", "tiendedel", "ellevtedel", "tolvtedel", "trettendedel", "fjortendedel", "femtendedel", "sekstendedel", "syttendedel", "attendedel", "nittendedel"
+    ]
+
+    # stop when regularity begins
+- NumbersOrdinalFractionalPluralOnes: [
+        "nultedele", "hele", "halve", "tredjedele", "fjerdedele", "femtedele", "sjettedele", "syvendedele", "ottendedele", "niendedele", "tiendedele", "ellevtedele", "tolvtedele", "trettendedele", "fjortendedele", "femtendedele", "sekstendedele", "syttendedele", "attendedele", "nittendedele"
+    ]
+    
+    # What to use for multiples of 10
+- NumbersTens: [
+        "", "ti", "tyve", "tredive", "fyrre", "halvtreds", "tres", "halvfjerds", "firs", "halvfems"
+    ]
+
+- NumbersOrdinalTens: [
+        "", "tiende", "tyvende", "tredivte", "fyrretyvende", "halvtredsindstyvende", "tresindstyvende", "halvfjerdsindstyvende", "firsindstyvende", "halvfemsindstyvende"
+    ]
+
+- NumbersOrdinalPluralTens: [
+        "", "tiendedele", "tyvendedele", "tredivtedele", "fyrretyvendedele", "halvtredsindstyvendedele", "tresindstyvendedele", "halvfjerdsindstyvendedele", "firsindstyvendedele", "halvfemsindstyvendedele"
+    ]
+
+- NumbersHundreds: [
+        "", "et hundrede", "to hundrede", "tre hundrede", "fire hundrede", "fem hundrede", "seks hundrede", "syv hundrede", "otte hundrede", "ni hundrede"
+    ]
+
+- NumbersOrdinalHundreds: [
+        "", "et hundrede", "to hundrede", "tre hundrede", "fire hundrede", "fem hundrede", "seks hundrede", "syv hundrede", "otte hundrede", "ni hundrede"
+    ]
+
+- NumbersOrdinalPluralHundreds: [
+        "", "et hundrededele", "to hundrededele", "tre hundrededele", "fire hundrededele", "fem hundrededele", "seks hundrededele", "syv hundrededele", "otte hundrededele", "ni hundrededele"
+    ]
+      
+    # At this point, hopefully the language is regular. If not, code needs to be written
+- NumbersLarge: [
+        "", "tusind", "million", "milliard", "billion", "billiard", "trillion", "trilliard", "kvadrillion", "kvadrilliard", "kvintillion", "kvintilliard", "sekstillion", "sekstilliard", "septillion", "septilliard", "oktillion", "oktilliard", "nonillion", "nonilliard", "decillion"
+    ]
+         #NORWEGIAN: These big numbers are never used.
+         #"desilliard","undesillion","undesilliard","duodesillion","tredesillion",
+         #"tredesilliard","kvattordesillion","kvattordesilliard","kvindesillion","kvindesilliard",
+         #"seksdesillion","seksdesilliard","septendesillion","septendesilliard",
+         #"oktodesillion","oktodesilliard","novemdesillion","novemdesilliard","vigintillion",
+         #"vigintilliard","unvigintillion","unvigintilliard","centillion","centilliard"
+    #]
+      
+- NumbersOrdinalLarge: [
+        "", "tusinde", "millionte", "milliardte", "billionte", "billiardte", "trillionte", "trilliardte", "kvadrillionte", "kvadrilliardte", "kvintillionte", "kvintilliardte", "sekstillionte", "sekstilliardte", "septillionte", "septilliardte", "oktillionte", "oktilliardte", "nonillionte", "nonilliardte", "decillionte"
+    ]
+         
+         #"desilliardte","undesillionte","undesillardte","duodesillionte","tredesillionte",
+         #"tredesilliardte","kvattordesillionte","kvattordesilliardte","kvindesillionte","kvindesilliardte",
+         #"seksdesillionte","seksdesilliardte","septendesillionte","septendesilliardte",
+         #"oktodesillionte","oktodesilliardte","novemdesillionte","novemdesilliardte","vigintillionte",
+         #"vigintilliardte","unvigintillionte","unvigintilliardte","centillionte","centilliardte"
+    #]
+      
+- NumbersOrdinalPluralLarge: [
+        "", "tusindedele", "milliontedele", "milliardtedele", "billiontedele", "billiardtedele", "trilliontedele", "trilliardtedele", "kvadrilliontedele", "kvadrilliardtedele", "kvintilliontedele", "kvintilliardtedele", "sekstilliontedele", "sekstilliardtedele", "septilliontedele", "septilliardtedele", "oktilliontedele", "oktilliardtedele", "nonilliontedele", "nonilliardtedele", "decilliontedele"
+    ]
+         
+         #"desilliarddeler","undesilliondeler","undesilliarddeler","duodesilliondeler","tredesilliondeler",
+         #"tredesilliarddeler","kvattordesilliondeler","kvattordesilliarddeler","kvindesilliondeler","kvindesilliarddeler",
+         #"seksdesilliondeler","seksdesilliarddeler","septendesilliondeler","septendesilliarddeler",
+         #"oktodesilliondeler","oktodesilliarddeler","novemdesilliondeler","novemdesilliarddeler","vigintilliondeler",
+         #"vigintilliarddeler","unvigintilliondeler","unvigintilliarddeler","centilliondeler","centilliarddeler"
+    #]
+
+- BrailleMessages: {
+    "LongDivisionNotSupported": !t "Opstillet division fundet, men understøttes ikke",
+    "ElementaryMathNotSupported": !t "Elementær matematik fundet, men understøttes ikke",
+  }
+
+# Elementary math column names (always plural in speech)
+- ColumnsPlace: {
+    "operator": !t "operatorkolonnen",                       # the column with the operator ('+', '-', ...) of a row of elementary math
+    "separator": !t "skilletegnskolonnen",                    # the column with a block separator in a number, such as the comma in 2,327
+    "0": !t "enernes plads",
+    "1": !t "tiernes plads",
+    "2": !t "hundredernes plads",
+    "3": !t "tusindernes plads",
+    "4": !t "titusindernes plads",
+    "5": !t "hundredtusindernes plads",
+    "6": !t "millionernes plads",
+    "7": !t "timillionernes plads",
+    "8": !t "hundredmillionernes plads",
+    "9": !t "milliardernes plads",
+    "-1": !t "decimalkommaets plads",                        # the column with the decimal point (it can have a digit in it if a row is shifted)
+    "-2": !t "tiendedelenes plads",
+    "-3": !t "hundrededelenes plads",
+    "-4": !t "tusindedelenes plads",
+    "-5": !t "titusindedelenes plads",
+    "-6": !t "hundredtusindedelenes plads",
+    "-7": !t "milliontedelenes plads",
+    "-8": !t "timilliontedelenes plads",
+    "-9": !t "hundredmilliontedelenes plads",
+    "-10": !t "milliardtedelenes plads",
+    "-11": !t "timilliardtedelenes plads",
+  }

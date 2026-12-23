@@ -1,0 +1,1160 @@
+---
+ - "a-z": 
+    - test: 
+        if: "$TTS='none'"
+        then: [t: "."]                            #  (en: '.', google translation)
+        else: [SPELL: "'.'"]
+
+ # Capital letters are a little tricky: users can pick their favorite word (something that was requested) and 
+ # screen readers have options to use pitch changes or beeps instead of or in addition to say "cap"
+ # Also, if a user can see the screen, they probably don't need to hear "cap", but if they specified an override, they must want to hear the override.
+            
+ - "A-Z":
+    - test: 
+        if: "$CapitalLetters_Beep"
+        then:
+        - audio:
+            value: "beep.mp4"
+            replace: []
+    - test: 
+        if: "$CapitalLetters_UseWord"
+        then_test:
+          if: "$SpeechOverrides_CapitalLetters = ''"
+          then_test:
+            if: "$Impairment = 'Blindness'"
+            then: [t: "stort"]                #  (en: 'cap', google translation)
+          else: [x: "$SpeechOverrides_CapitalLetters"] 
+    - pitch:
+        value: "$CapitalLetters_Pitch"
+        # note: processing of ranges converts '.' into the character, so it needs to be in quotes below
+        replace: [SPELL: "translate('.', 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'abcdefghijklmnopqrstuvwxyz')"]
+
+ - "0-9": [t: "."]                               #  (en: '.', google: 'A')
+ 
+ - " ": [t: " "]                     # 0x20      #NORWEGIAN: Added from English version. Not in Swedish version.
+
+ - "!":                                          #  0x21
+    - test:
+        if: "ancestor-or-self::*[contains(@data-intent-property, ':literal:')]"  #NORWEGIAN: Changed from ":structure" to be equal to English translation
+        then_test:
+            if: "$Verbosity = 'Terse'"
+            then: [t: "udråbstegn"]            #  0x21 (en: 'bang', google translation)
+            else: [t: "udråbstegn"]            #  0x21 (en: 'exclamation point')
+        else: [t: "fakultet"]                    #  0x21 (en: 'factorial')
+          
+ - "\"": [t: "anførselstegn"]                  #  0x22 (en: 'quotation mark')
+ - "#": [t: "nummertegn"]                      #  0x23 (en: 'number', MathPlayer: 'numeriskt tecken', google: 'siffra')
+ - "$": [t: "dollar"]                            #  0x24 (en: 'dollars')
+ - "%": [t: "procent"]                           #  0x25 (en: 'percent')
+ - "&": [t: "og-tegn"]                         #  0x26 (en: 'ampersand')
+ - "'": [t: "apostrof"]                          #  0x27 (en: 'apostrophe')
+ - "(":                                          #  0x28
+    - test:
+        if: $SpeechStyle = 'ClearSpeak' or $SpeechStyle = 'SimpleSpeak'
+        then_test:
+            if: "$Verbosity='Terse'"
+            then: [pause: short, t: "startparentes"]                   #  0x28 (en: 'open', google translation)
+            else: [pause: short, t: "startparentes"]          #  0x28 (en: 'open paren')
+        else: [t: "venstreparentes"]            #  0x28 (en: 'left paren')
+    - pause: short
+ - ")":                                          #  0x29
+    - pause: short
+    - test:
+        if: $SpeechStyle = 'ClearSpeak' or $SpeechStyle = 'SimpleSpeak'
+        then_test:
+            if: "$Verbosity='Terse'"
+            then: [t: "slutparentes"]                   #  0x29 (en: 'close', google translation)
+            else: [t: "slutparentes"]          #  0x29 (en: 'close paren')
+        else: [t: "højreparentes"]              #  0x29 (en: 'right paren')
+
+ - "*":                                          #  0x2a
+    test:
+        if: "parent::*[name(.)='msup' or name(.)='msubsup' or name(.)='skip-super']"
+        then: [t: "stjerne"]                    #  0x2a (en: 'star', google translation)
+        else: [t: "gange"]                      #  0x2a (en: 'times')
+ - "+": [t: "plus"]                              #  0x2b
+ - ",":                                          #  0x2c
+    # the following deals with the interaction of "," with "…" which sometimes wants the ',' to be silent
+    # that this test is here and not with "…" is not ideal, but seems simplest
+     test:
+        if:
+            - "$SpeechStyle != 'ClearSpeak' or $ClearSpeak_Ellipses = 'Auto' or "
+               # must be ClearSpeak and $ClearSpeak_Ellipses = 'AndSoOn'
+               # speak "comma" when not adjacent to '…'
+            - "( following-sibling::*[1][text()!= '…'] and preceding-sibling::*[1][text()!='…']  ) or "
+               # except if expression starts with '…'
+            - "../*[1][.='…'] "
+        then:
+        - t: "komma"                         # 	(en: 'comma', google translation)
+        - test:
+            if: "$Verbosity != Terse"
+            then: [pause: short]
+        # else silent
+
+ - "-": [t: "minus"]                             #  0x2d
+ - ".":                                          #  0x2e
+    - test:
+        if: "parent::*[1][self::m:mn]"
+        then: [t: "punktum"]                       #  (en: 'point', google translation)                               
+        else: [t: "prik"]                       #  (en: 'dot')                                                     
+ - "/":                                           # 0x2f
+    - test:
+        - if: "ancestor-or-self::*[contains(@data-intent-property, ':literal:')]"
+          then: [t: "skråstreg"]                        # 0x2f
+        - else_if: "parent::*[contains(@data-intent-property, ':unit:')] or preceding-sibling::*[1][self::m:unit or contains(@data-intent-property, ':unit:')] or following-sibling::*[1][self::m:unit or contains(@data-intent-property, ':unit:')]"
+          then: [t: "per"]
+          else: [t: "divideret med"]                   # 0x2f
+ - ":": [t: "kolon"]                             #  0x3a (en: 'colon')
+ - ";": [t: "semikolon"]                         #  0x3b (en: 'semicolon')
+ - "<":                                          #  0x3c
+     - test: 
+         if: "$Verbosity!='Terse'"
+         then: [t: "er"]                         #  (en: 'is', google translation)
+     - t: "mindre end"                            #  (en: 'less than')
+ - "=":                                          #  0x3d    # audit-ignore
+     # SWEDISH: We remove "är" from all occurrences of = after consulting our mathematician advisor.
+     - test: 
+        if: "$Verbosity!='Terse'"
+        then: [t: "er"]
+     - t: "lig med"                             #  (en: 'equals', MathPlayer: 'lik', google: 'lika')
+
+ - ">":                                          #  0x3e
+     - test: 
+         if: "$Verbosity!='Terse'"
+         then: [t: "er"]                         #  (en: 'is', google translation)
+     - t: "større end"                            #  (en: 'greater than')
+ - "?": [t: "spørgsmålstegn"]                       #  0x3f (en: 'question mark')
+ - "@": [t: "snabel-a"]                          #  0x40 (en: 'at sign')
+ - "[":                                          #  0x5b
+    - test:
+        if: $SpeechStyle = 'ClearSpeak' or $SpeechStyle = 'SimpleSpeak'
+        then: [t: "start firkantet parentes"]           #  (en: 'open bracket', google translation)
+        else: [t: "venstre firkantet parentes"]         #  (en: 'left bracket')
+    - pause: short
+ - "\\": [t: "omvendt skråstreg"]                #  0x5c (en: 'back slash')
+ - "]":                                          #  0x5d
+    - pause: short
+    - test:
+        if: $SpeechStyle = 'ClearSpeak' or $SpeechStyle = 'SimpleSpeak'
+        then: [t: "slut firkantet parentes"]           #  (en: 'close bracket', google translation)
+        else: [t: "højre firkantet parentes"]           #  (en: 'right bracket')
+ - "^": [t: "hat"]                               #  0x5e (en: 'hat')   # audit-ignore
+ - "_": [t: "understregning"]                       #  0x5f (en: 'under bar', MathPlayer: 'streck under', google: 'under bar')
+ - "`": [t: "accent grave"]                       #  0x60 (en: 'grave')
+ - "{":                                          #  0x7b
+    - test:
+        if: $SpeechStyle = 'ClearSpeak' or $SpeechStyle = 'SimpleSpeak'
+        then: [t: "start tuborgparentes"]       #  (en: 'open brace', google translation)
+        else: [t: "venstre tuborgparentes"]     #  (en: 'left brace')
+    - pause: short
+ - "|":                                          # 0x7c
+    # note: for ClearSpeak and SimpleSpeak, "|" inside of sets is handled at the mrow level, same for 'sets'
+     - with:
+        variables: [DefaultToGiven: "count(preceding-sibling::*)=1 and count(following-sibling::*)=1 and ../../../*[1][.='P']"] # P(A|B)
+        replace:
+        - test:
+            - if: "ancestor-or-self::*[contains(@data-intent-property, ':literal:')]"
+              then: [t: "lodret streg"]
+            - else_if: "$SpeechStyle != 'ClearSpeak'"
+              then_test:
+                - if: "$DefaultToGiven"
+                  then: [pause: short, t: "givet"]
+                - else_if: "preceding-sibling::*[1][self::m:mn and not(contains(., $DecimalSeparators))] and 
+                            following-sibling::*[1][self::m:mn and not(contains(., $DecimalSeparators))]"
+                  then: [t: "går op i"]
+                  else: [t: "lodret streg"]
+            - else_if: "not(preceding-sibling::*) or not(following-sibling::*)"
+              then: [t: "lodret streg"]
+            - else_if: "$ClearSpeak_VerticalLine = 'SuchThat'"
+              then: [t: "hvor"]
+            - else_if: "$ClearSpeak_VerticalLine = 'Given' or $DefaultToGiven"
+              then: [pause: short, t: "givet"] 
+            - else: [t: "går op i"]
+
+ - "}":                                          #  0x7d
+    - pause: short
+    - test:
+        if: $SpeechStyle = 'ClearSpeak' or $SpeechStyle = 'SimpleSpeak'
+        then: [t: "slut tuborgparentes"]       #  (en: 'close brace', google translation)
+        else: [t: "højre tuborgparentes"]       #  (en: 'right brace')
+
+ - "~": [t: "tilde"]                             #  0x7e
+ - " ":                                          #  0xa0
+    - test:
+        if: "@data-empty-in-2D and not(ancestor::*[self::m:piecewise or self::m:system-of-equations or self::m:lines])"   #NORWEGIAN: Changed to English version. Now it doesn't speak "tom tom" for continued_row
+        then: [t: "tom"]                       #  want to say something for fraction (etc) with empty child (en: 'empty', google translation)
+        else: [t: ""]                            
+
+ - "¬": [t: "ikke"]                              #  0xac (en: 'not')
+ - "°": [t: "grader"]                              #  0xb0 (en: 'degrees')
+ - "±": [t: "plus minus"]                        #  0xb1 (en: 'plus or minus')
+ - "´": [t: "accent aigu"]                       #  0xb4 (en: 'acute')
+ - "·":                                            # 0xB7
+    - test:
+        - if: "not(ancestor-or-self::*[contains(@data-intent-property, ':literal:')]) and preceding-sibling::*[1][self::m:unit or contains(@data-intent-property, ':unit:')] and following-sibling::*[1][self::m:unit or contains(@data-intent-property, ':unit:')]"
+          then: [t: ""]
+        - else_if: "ancestor-or-self::*[contains(@data-intent-property, ':literal:')] or not($SpeechStyle = 'ClearSpeak' and $ClearSpeak_MultSymbolDot = 'Auto')"
+          then: [t: "midterprik"]
+          else: [t: "gange"]             
+ - "×":                                          # 0xd7
+    - test:
+        if: "not(ancestor-or-self::*[contains(@data-intent-property, ':literal:')]) and preceding-sibling::*[1][self::m:unit or contains(@data-intent-property, ':unit:')] and following-sibling::*[1][self::m:unit or contains(@data-intent-property, ':unit:')]"
+        then: [t: ""]
+        else_test:
+            if: "$SpeechStyle = 'ClearSpeak'"
+            then_test:
+            - if: "$ClearSpeak_MultSymbolX = 'Auto'"
+              then: [t: "gange"]
+            - else_if: "$ClearSpeak_MultSymbolX = 'By'"
+              then: [t: "gange"]
+              else: [t: "kryds"]
+            else_test:
+                if: "ancestor-or-self::*[contains(@data-intent-property, ':literal:')]"
+                then: [t: "kryds"]
+                else: [t: "gange"]
+ - "÷": [t: "divideret med"]                          #  0xf7 (en: 'divided by')
+ - "̀": [t: "accent grave"]                #  0x300 (en: 'grave accent embellishment', google: 'allvarlig accentutsmyckning')
+ - "́": [t: "accent aigu"]            #  0x301 (en: 'acute accent embellishment', google: 'akut accentutsmyckning')
+ - "̂": [t: "cirkumfleks"]                 #  0x302 (en: 'circumflex accent embellishment', google: 'circumflex accent utsmyckning')  
+ - "̃": [t: "tilde"]               #  0x303 (google: 'tilde utsmyckning')                           
+ - "̄": [t: "makron"]                 #  0x304 (en: 'macron embellishment', google: 'macron -utsmyckning')
+ - "̅": [t: "streg"]             #  0x305 (google: 'överbar utsmyckning')
+ - "̆": [t: "breve"]                 #  0x306 (en: 'breve', google: 'breve')
+ - "̇": [t: "prik"]           #  0x307 (google: 'prick ovanför utsmyckning')
+
+   # Note: ClearSpeak has pref TriangleSymbol for "Δ", but that is wrong
+ - "Α-Ω": 
+    - test: 
+        if: "$CapitalLetters_Beep"
+        then:
+        - audio:
+            value: "beep.mp4"
+            replace: []
+    - test: 
+        if: "$CapitalLetters_UseWord"
+        then_test:
+          if: "$SpeechOverrides_CapitalLetters = ''"
+          then_test:
+            if: "$Impairment = 'Blindness'"
+            then: [t: "stort"]                  #  (en: 'cap', google translation)
+          else: [x: "$SpeechOverrides_CapitalLetters"] 
+    - pitch:
+        value: "$CapitalLetters_Pitch"
+        # note: processing of ranges converts '.' into the character, so it needs to be in quotes below
+        replace: [SPELL: "translate('.', 'ΑΒΓΔΕΖΗΘΙΚΛΜΝΞΟΠΡ΢ΣΤΥΦΧΨΩ', 'αβγδεζηθικλμνξοπρςστυφχψω')"]
+
+ - "α": [t: "alfa"]                              #  0x3b1 (en: 'alpha')
+ - "β": [t: "beta"]                              #  0x3b2
+ - "γ": [t: "gamma"]                             #  0x3b3
+ - "δ": [t: "delta"]                             #  0x3b4
+ - "ε": [t: "epsilon"]                           #  0x3b5
+ - "ζ": [t: "zeta"]                              #  0x3b6
+ - "η": [t: "eta"]                               #  0x3b7
+ - "θ": [t: "theta"]                             #  0x3b8
+ - "ι": [t: "jota"]                              #  0x3b9 (en: 'iota', google: 'iota')
+ - "κ": [t: "kappa"]                             #  0x3ba
+ - "λ": [t: "lambda"]                             #  0x3bb (en: 'lambda', google: 'lambda')
+ - "μ": [t: "my"]                                #  0x3bc (en: 'mu', google: 'mu')
+ - "ν": [t: "ny"]                                #  0x3bd (en: 'nu', google: 'nu')
+ - "ξ": [t: "ksi"]                                #  0x3be (en: 'zai', google: 'zai')
+ - "ο": [t: "omikron"]                           #  0x3bf (en: 'omicron', google: 'omicron')
+ - "π": [t: "pi"]                                #  0x3c0
+ - "ρ": [t: "rho"]                               #  0x3c1
+ - "ς": [t: "slutsigma"]                  #  0x3c2 (en: 'final sigma', google: 'slutlig sigma')
+ - "σ": [t: "sigma"]                             #  0x3c3
+ - "τ": [t: "tau"]                               #  0x3c4
+ - "υ": [t: "ypsilon"]                           #  0x3c5 (en: 'upsilon', google: 'upsilon')
+ - "φ": [t: "fi"]                                #  0x3c6 (en: 'phi', google: 'phi')
+ - "χ": [t: "khi"]                               #  0x3c7
+ - "ψ": [t: "psi"]                               #  0x3c8
+ - "ω": [t: "omega"]                             #  0x3c9
+ - "ϕ": [t: "fi"]                                 #  0x3d5 (en: 'phi', google: 'phi')
+ - "ϖ": [t: "pi"]                                #  0x3d6 (en: 'pi', google: 'pi')
+ - "ϵ": [t: "epsilon"]                           #  0x3f5
+ - "϶": [t: "omvendt epsilon"]                   #  0x3f6 (en: 'reversed epsilon')
+
+ - "⁡":                                          #  0x2061 # audit-ignore
+    - test:
+        if: "preceding-sibling::*[1][.='log' or .='ln' or .='lg' or .='exp'] or
+             not(
+              ( $Verbosity='Terse' or ($SpeechStyle = 'ClearSpeak' and IsNode(following-sibling::*[1],'simple')) and
+                preceding-sibling::*[1][IfThenElse($SpeechStyle='ClearSpeak',
+                                                   IsInDefinition(., 'Speech', 'ClearSpeakTrigFunctionNames'),
+                                                   IsInDefinition(., 'Speech', 'TrigFunctionNames') )]
+              ) or
+              preceding-sibling::*[1][IsInDefinition(., 'Speech', 'GeometryShapes')] or
+              (@data-changed='added' and ancestor-or-self::*[contains(@data-intent-property, ':literal:')])
+            )"
+        then: [t: "af"]                          #  (en: 'of', google translation)
+
+ - "⁢": [t: ""]                                  #  0x2062
+ - "⁣": [t: ""]                                  #  0x2063
+ - "⁤": [t: "og"]                              #  0x2064 (en: 'and', google: 'og')
+ - "ℂℕℚℝℤ":                                      #  here we rely on this running through the table again to speak "cap xxx"
+    - t: "dobbeltstreget"                          #  (en: 'double-struck')
+    - SPELL: "translate('.', 'ℂℕℚℝℤ', 'CNQRZ')"
+
+ - "℃": [t: "grader celsius"]                    #  0x2103 (en: 'degrees celsius')
+ - "ℋℛℓ":                                        #  0x210b
+    - t: "skriveskrift"                        #  (en: 'script', google: 'manus')             
+    - SPELL: "translate('.', 'ℋℛℓ', 'HRl')"
+ - "ℜ":                                          #  0x211c
+    - t: "fraktur"                       #  (en: 'fraktur', google: 'fraktur')
+    - SPELL: "'R'"
+
+ - "ⅆⅇⅈⅉ":                                       #  0x2146-9
+    - t: "dobbeltstreget kursiv"                 #  (en: 'double-struck italic')
+    - SPELL: "translate('.', 'ⅆⅇⅈⅉ', 'deij')"
+
+ - "←": [t: "venstrepil"]                       #  0x2190    (en: 'leftwards arrow')
+ - "↑": [t: "opadpil"]                            #  0x2191    (en: 'upwards arrow')
+ - "↓": [t: "nedadpil"]                            #  0x2193    (en: 'downwards arrow')                       
+ - "∥":                                           # 0x2225
+     - test:
+         if: "ancestor-or-self::*[contains(@data-intent-property, ':literal:')]"
+         then: [t: "dobbelt lodret linje"]
+         else:
+         - test:
+              if: "$Verbosity!='Terse'"
+              then: [t: "er"]
+         - t: "parallel med"
+ - "∦":                                          #  0x2226
+     - test: 
+         if: "$Verbosity!='Terse'"
+         then: [t: "er"]                         #  (en: 'is', google translation)
+     - t: "ikke parallel med"                  #  (en: 'not parallel to')
+ - "≤":                                          #  0x2264
+     - test: 
+         if: "$Verbosity!='Terse'"
+         then: [t: "er"] 
+     - t: "mindre end eller lig med"
+     
+ - "≥":                                          #  0x2265
+     - test: 
+         if: "$Verbosity!='Terse'"
+         then: [t: "er"]
+     - t: "større end eller lig med"
+    
+
+ # --- restored complex short definitions (prefer over unicode-full) ---
+ - "…":                                          #  0x2026
+    test:
+        if:
+            - "$SpeechStyle != 'ClearSpeak' or $ClearSpeak_Ellipses = 'Auto' or"
+               # must be ClearSpeak and $ClearSpeak_Ellipses = 'AndSoOn'
+               # speak '…' as 'and so on...' unless expr starts with '…'
+            - "../*[1][.='…']"
+        then: [t: "prik prik prik"]           #  (en: 'dot dot dot', google translation)
+        else_test:                               #  must have $ClearSpeak_Ellipses = 'AndSoOn'
+            if: "count(following-sibling::*) = 0"
+            then: [t: "og så videre"]           #  (en: 'and so on', google translation)
+            else: [t: "og så videre op til"]       #  (en: 'and so on up to')
+ - "→":                                          #  0x2192
+     - test:
+        if: "ancestor::*[2][self::m:limit]"
+        then: [t: "går mod"]               #  (en: 'approaches', google translation)
+        else: [t: "højrepil"]                #  (en: 'right arrow')
+ - "∆":                     # 0x2206
+    - test: 
+        if: "following-sibling::*"
+        then: [t: "laplace af"]        #  (en: 'laplacian of') # Norwegian: "laplace" is not pronounced correctly
+        else: [t: "laplace"]
+ - "∈":                                          #  0x2208 # audit-ignore
+    - test:
+        if: "$SpeechStyle != 'ClearSpeak'"
+        then:
+        - t: "i"                         #(en: "is an element of")
+        # NORWEGIAN: "i" sounds best in all cases for the non-ClearSpeak case
+        # Several options for speaking elements in ClearSpeak -- they split between being inside a set or not and then the option
+        # SWEDISH/NORWEGIAN: The word "medlem" is not commonly used in set theory, so we removed that rule. If the parsing has set the parameter to "Member" it will fall under the "else" case.
+        else_test:
+            if: "../../self::m:set or ../../../self::m:set" #  inside a set
+            then_test:
+              - if: $ClearSpeak_SetMemberSymbol = 'Auto' or $ClearSpeak_SetMemberSymbol = 'In'
+                then: [t: "i"]                   #  (en: 'in', google translation)
+              - else_if: $ClearSpeak_SetMemberSymbol = 'Element'
+                then: [t: "element i"]          #  (en: 'element of', google translation)
+              - else: [t: "tilhørende"]             #  $ClearSpeak_SetMemberSymbol = 'Belongs' (en: 'belonging to')
+            else_test:
+              - if: $ClearSpeak_SetMemberSymbol = 'Auto' or $ClearSpeak_SetMemberSymbol = 'In'
+                then: [t: "i"] # NORWEGIAN: Set the "auto" case to be "i"
+              - else_if: $ClearSpeak_SetMemberSymbol = 'Element'
+                then: [t: "er et element i"]                #  (en: 'is in', google translation)
+              - else: [t: "tilhører"]             #  $ClearSpeak_SetMemberSymbol = 'Belongs' (en: 'belongs to')
+ - "∉":                                          #  0x2209  # audit-ignore
+    # rule is identical to 0x2208
+     - test:
+        if: "$SpeechStyle != 'ClearSpeak'"
+        then:
+        - test:
+            if: "not(ancestor::*[self::m:set])"    # "the set x is an element of ..." sounds bad"
+            then: [t: "er"]
+        - t: "ikke et element i"
+        # Several options for speaking elements in ClearSpeak -- they split between being inside a set or not and then the option
+        # SWEDISH/NORWEGIAN: The word "medlem" is not commonly used in set theory, so we removed that rule. If the parsing has set the parameter to "Member" it will fall under the "else" case.
+        else_test:
+            if: "../../self::m:set or ../../../self::m:set" #  inside a set
+            then_test:
+              - if: $ClearSpeak_SetMemberSymbol = 'Auto' or $ClearSpeak_SetMemberSymbol = 'In'
+                then: [t: "ikke i"]              #  (en: 'not in', google translation)
+              - else_if: $ClearSpeak_SetMemberSymbol = 'Element'
+                then: [t: "ikke element i"]     #  (en: 'not element of', google translation)
+              - else: [t: "ikke tilhørende"]        #  $ClearSpeak_SetMemberSymbol = 'Belongs' (en: 'not belonging to')
+            else_test:
+              - if: $ClearSpeak_SetMemberSymbol = 'Auto' or $ClearSpeak_SetMemberSymbol = 'Element'
+                then: [t: "er ikke et element i"]    #  (en: 'is not an element of', google translation)
+              - else_if: $ClearSpeak_SetMemberSymbol = 'In'
+                then: [t: "er ikke i"]           #  (en: 'is not in', google translation)
+              - else: [t: "tilhører ikke"]        #  $ClearSpeak_SetMemberSymbol = 'Belongs' (en: 'does not belong to')
+ - "∊":                                          #  0x220a # audit-ignore
+   - test:
+        if: "$SpeechStyle != 'ClearSpeak'"
+        then:
+        - t: "i"                                 #(en: "is an element of")
+        # NORWEGIAN: "i" sounds best in all cases for the non-ClearSpeak case
+        # Several options for speaking elements in ClearSpeak -- they split between being inside a set or not and then the option
+        # SWEDISH/NORWEGIAN: The word "medlem" is not commonly used in set theory, so we removed that rule. If the parsing has set the parameter to "Member" it will fall under the "else" case.
+        else_test:
+            if: "../../self::m:set or ../../../self::m:set" #  inside a set
+            then_test:
+              - if: $ClearSpeak_SetMemberSymbol = 'Auto' or $ClearSpeak_SetMemberSymbol = 'In'
+                then: [t: "i"]                   #  (en: 'in', google translation)
+              - else_if: $ClearSpeak_SetMemberSymbol = 'Element'
+                then: [t: "element i"]          #  (en: 'element of', google translation)
+              - else: [t: "tilhørende"]             #  $ClearSpeak_SetMemberSymbol = 'Belongs' (en: 'belonging to')
+            else_test:
+              - if: $ClearSpeak_SetMemberSymbol = 'Auto' or $ClearSpeak_SetMemberSymbol = 'In'
+                then: [t: "i"]         #  (en: 'is an element of', google translation) #NORWEGIAN: Set the "auto" case to be "i"
+              - else_if: $ClearSpeak_SetMemberSymbol = 'Element'
+                then: [t: "er et element i"]                #  (en: 'is in', google translation)
+              - else: [t: "tilhører"]             #  $ClearSpeak_SetMemberSymbol = 'Belongs' (en: 'belongs to')
+ - "∝":                                          #  0x221d
+     - test: 
+         if: "$Verbosity!='Terse'"
+         then: [t: "er"]                         #  (en: 'is', google translation)
+     - t: "proportional med"                    #  (en: 'proportional to')
+ - "∶":                                             #  0x2236       # audit-ignore
+     - t: "til"                             #     (en: 'to')
+ - "∾":                                             #  0x223e       # audit-ignore
+     - t: "omvendt langstrakt s"                     #     (en: 'most positive', MathPlayer: 'inverted lazy s', google: 'mest positiva')
+ - "≠":                                             #  0x2260
+     - test: 
+        if: "$Verbosity!='Terse'"
+        then: [t: "er"]
+     - t: "ikke lig med"                      #  (en: 'not equal to')
+ - "≡":                                          #  0x2261
+     - test: 
+         if: "$Verbosity!='Terse'"
+         then: [t: "er"]
+     - test:
+         if: "parent::*/parent::m:modulo"     # "a ≡ b (mod n)" (see the "modulo" rule in Intent/general.yaml)
+         then: [t: "kongruent med"]                   # (en: 'congruent to')
+         else: [t: "identisk med"]                 #  (en: 'identical to')
+ - "⊂":                                          #  0x2282
+     - test: 
+         if: "$Verbosity!='Terse'"
+         then: [t: "er en"]                         #     (en: 'is a', google translation)
+     - t: "ægte delmængde af"
+ - "⊃":                                          #  0x2283
+     - test: 
+         if: "$Verbosity!='Terse'"
+         then: [t: "er en"]                         #     (en: 'is a', google translation)
+     - t: "ægte overmængde af"
+ - "⊄":                                          #  0x2284
+     - test: 
+         if: "$Verbosity!='Terse'"
+         then: [t: "er"]                            #     (en: 'is', google translation)
+     - t: "ikke en ægte delmængde af"
+ - "⊅":                                          #  0x2285  
+     - test: 
+         if: "$Verbosity!='Terse'"
+         then: [t: "er"]                            #     (en: 'is', google translation)
+     - t: "ikke en ægte overmængde af"
+ - "⊆":                                          #  0x2286
+     - test: 
+         if: "$Verbosity!='Terse'"
+         then: [t: "er en"]                         #     (en: 'is a', google translation)
+     - t: "delmængde af"
+ - "⊇":                                          #  0x2287
+     - test: 
+         if: "$Verbosity!='Terse'"
+         then: [t: "er en"]                         #     (en: 'is a', google translation)
+     - t: "overmængde af"
+
+ # --- restored short definitions that differ from unicode-full ---
+ - "⇒": [t: "medfører"]                   #  0x21d2    (en: 'rightwards double arrow')
+ - "∐": [t: "koproduktet"]                      #  0x2210    (en: 'coproduct', MathPlayer: 'coproduct', google: 'coprodukt')
+ - "∂": [t: "partielt afledet"]                                         #  0x2202  # audit-ignore
+     # SWEDISH: This is only refered to as "del" in Swedish, but we write "dell" for correct pronounciation.
+ - "√": [t: "kvadratroden af"]                    #  0x221a (en: 'square root of')  # audit-ignore
+
+ # --- common symbols, moved here from the full Norwegian list. All other symbols fall back to English ---
+ - "£": [t: "pund"]                                 #  0xa3    (en: 'pounds')
+ - "¥": [t: "yen"]                                  #  0xa5
+ - "§": [t: "paragraf"]                         #  0xa7    (en: 'section')
+ - "¨": [t: "trema"]                          #  0xa8    (en: 'double dot', MathPlayer: 'trema', google: 'dubbel prick')
+ - "¯":                                             #  0xaf
+     - test:
+        if: "ancestor::m:modified-variable and preceding-sibling::*[1][self::m:mi]"
+        then: [t: "bar"]                            #     (google translation)
+        else: [t: "streg"]                         #     (en: 'line')
+ - "²": [t: "i anden"]                              #  0xb2    (en: 'two', MathPlayer: 'exponent två', google: 'två')
+ - "³": [t: "i tredje"]                                #  0xb3    (en: 'three', MathPlayer: 'exponent tre', google: 'tre')
+ - "¹": [t: "i første"]                         #  0xb9    (en: 'one', google: 'ett')
+ - "¶": [t: "afsnitstegn"]                      # 0xb6
+ - "˙": [t: "prik"]                           #  0x2d9    (en: 'dot')
+ - "̈": [t: "trema"]                     #  0x308    (en: 'diaeresis embellishment', google: 'diaeresis utsmyckning')
+ - "̌": [t: "hacek"]                      #  0x30c    (en: 'check', google: 'kolla upp')
+ - "ΪΫϏ":                                           #  0x3aa, 0x3ab, 0x3cf
+    - test: 
+        if: "$CapitalLetters_Beep"
+        then:
+        - audio:
+            value: "beep.mp4"
+            replace: []
+    - test: 
+        if: "$CapitalLetters_UseWord"
+        then_test:
+          if: "$SpeechOverrides_CapitalLetters = ''"
+          then_test:
+            if: "$Impairment = 'Blindness'"
+            then: [t: "stort"]                     #     (en: 'cap', google translation)
+          else: [x: "$SpeechOverrides_CapitalLetters"] 
+    - pitch:
+        value: "$CapitalLetters_Pitch"
+        replace: [SPELL: "translate('.', 'ΪΫϏ', 'ιυϗ')"]
+    - t: "med dialytika"                            #     (en: 'with dialytika', google translation)
+ - "–": [t: "tankestreg"]                           #  0x2013    (en: 'en dash')
+ - "—": [t: "lang tankestreg"]                     #  0x2014    (en: 'em dash')
+ - "‖": [t: "dobbelt lodret streg"]             #  0x2016    (en: 'double vertical line')
+ - "†": [t: "kors"]                                 #  0x2020    (en: 'dagger')
+ - "‡": [t: "dobbeltkors"]                         #  0x2021    (en: 'double dagger')
+ - "‰": [t: "promille"]                             #  0x2030    (en: 'per mille', MathPlayer: 'promilletecken')
+ - "′": [t: "mærke"]                                 #  0x2032    (en: 'prime')
+ - "″": [t: "dobbeltmærke"]                         #  0x2033    (en: 'double prime')
+ - "‴": [t: "tredobbelt mærke"]                         #  0x2034    (en: 'triple prime')
+ - "⁰": [t: "i nulte"]                 #  0x2070    (en: 'to the zeroth power', google translation)
+ - "ⁱ": [t: "opløftet til i"]                            #  0x2071    (en: 'to the eihth power', google: 'till eihth power')
+ - "⁴": [t: "i fjerde"]              #  0x2074    (en: 'to the fourth power', google translation)
+ - "⁵": [t: "i femte"]                #  0x2075    (en: 'to the fifth power', google translation)
+ - "⁶": [t: "i sjette"]               #  0x2076    (en: 'to the sixth power', google translation)
+ - "⁷": [t: "i syvende"]               #  0x2077    (en: 'to the seventh power', google translation)
+ - "⁸": [t: "i ottende"]                    #  0x2078    (en: 'to the eighth power', google translation)
+ - "⁹": [t: "i niende"]              #  0x2079    (en: 'to the ninth power', google translation)
+ - "⁺": [t: "hævet plus"]                         #  0x207a    (en: 'superscript plus sign', google: 'superscript plus -skylt')
+ - "⁻": [t: "hævet minus"]                        #  0x207b    (en: 'superscript minus', google: 'superscript minus')
+ - "ⁿ": [t: "opløftet til n"]                            #  0x207f    (en: 'to the ennth power', google: 'till den ena kraften')
+ - "₀": [t: "sænket nul"]                             #  0x2080    (en: 'sub zero', google translation)
+ - "₁": [t: "sænket en"]                          #  0x2081    (en: 'sub one', google translation)
+ - "₂": [t: "sænket to"]                            #  0x2082    (en: 'sub two', google translation)
+ - "₃": [t: "sænket tre"]                            #  0x2083    (en: 'sub three', google translation)
+ - "₄": [t: "sænket fire"]                           #  0x2084    (en: 'sub four', google translation)
+ - "₅": [t: "sænket fem"]                            #  0x2085    (en: 'sub five', google translation)
+ - "₆": [t: "sænket seks"]                              #  0x2086    (en: 'sub six', google translation)
+ - "₇": [t: "sænket syv"]                            #  0x2087    (en: 'sub seven', google translation)
+ - "₈": [t: "sænket otte"]                              #  0x2088    (en: 'sub eight', google translation)
+ - "₉": [t: "sænket ni"]                            #  0x2089    (en: 'sub nine', google translation)
+ - "₊": [t: "sænket plus"]                        #  0x208a    (en: 'subscript plus sign', google: 'subscript plus -skylt')
+ - "₋": [t: "sænket minus"]                       #  0x208b    (en: 'subscript minus sign', google: 'subscript minus sign')
+ - "€": [t: "euro"]                                 #  0x20ac    (en: 'euros')
+ - "⃗": [t: "højrepil"]            #  0x20d7    (en: 'right arrow above embellishment', google: 'höger-pil över utsmyckning')
+ - "⃛": [t: "tre prikker"]       #  0x20db    (en: 'triple dot', google: 'triple dot')
+ - "⃜": [t: "fire prikker"]      #  0x20dc    (en: 'quadruple dot', google: 'fyrdubbla prick')
+ - "ℌℑℨℭ":                                          #  0x210c, 0x2111, 0x2128, 0x212d
+    - t: "fraktur"                                 #     (en: 'fraktur', google: 'fraktur')
+    - SPELL: "translate('.', 'ℌℑℨℭ', 'HIZC')"
+ - "ℍℙℾℿ":                                          #  0x210d, 0x2119, 0x213e, 0x213f
+    - t: "dobbeltstreget"                   #     (en: 'double struck', google translation)
+    - SPELL: "translate('.', 'ℍℙℾℿ', 'HPΓΠ')"
+ - "ℎ": [spell: "'h'"]                      #  0x210e
+ - "ℏ": [t: "h streg"]                                            #  0x210f
+    # SWEDISH: finns bara ett sätt att säga h strek
+ - "ℐℒ℘ℬℰℱℳ":                                       #  0x2110, 0x2112, 0x2118, 0x2130, 0x2131, 0x2133
+    - t: "skriveskrift"                                 #     (en: 'script')
+    - SPELL: "translate('.', 'ℐℒ℘ℬℰℱℳ', 'ILPBEFM')"
+ - "Ⅎ℺⅁⅂⅃⅄":                                        #  0x2132, 0x213a, 0x2141, 0x2142, 0x2143, 0x2144
+    - test:
+      - if: "'.' = '℺'"
+        then: [t: "roteret"]                        #     (en: 'rotated', google translation)
+      - else_if: "'.' = 'Ⅎ'"
+        then: [t: "roteret"]                          #     (en: 'turned', google translation)
+      - else_if: "'.' = '⅃'"
+        then: [t: "omvendt sans-serif"]              #     (en: 'reversed sans-serif', google translation)
+        else: [t: "roteret sans-serif"]                       #     (en: 'turned sans-serif', google: 'vände sans-serif')
+    - SPELL: "translate('.', 'Ⅎ℺⅁⅂⅃⅄', 'FQGLLY')"
+ - "¼": [t: "en fjerdedel"]                         # 0x00bc
+ - "½": [t: "en halv"]                            # 0x00bd
+ - "¾": [t: "tre fjerdedele"]                      # 0x00be
+ - "⅓": [t: "en tredjedel"]            #  0x2153    (en: 'one third')
+ - "⅔": [t: "to tredjedele"]           #  0x2154    (en: 'two thirds')
+ - "↔": [t: "venstre-højre-pil"]                    #  0x2194    (en: 'left right arrow')
+ - "↗":                                             #  0x2197
+    - test:
+        if: "ancestor::*[2][self::m:limit]"
+        then: [t: "går fra venstre mod"]    #     (en: 'approaches from below', google translation)
+        else: [t: "nordøstpil"]                 #     (en: 'north east arrow')
+ - "↘":                                             #  0x2198
+    - test:
+        if: "ancestor::*[2][self::m:limit]"
+        then: [t: "går fra højre mod"]    #     (en: 'approaches from above', google translation)
+        else: [t: "sydøstpil"]                  #     (en: 'south east arrow')
+ - "↦": [t: "højrepil fra streg"]             #  0x21a6    (en: 'rightwards arrow from bar')
+ - "⇌": [t: "højreharpun over venstreharpun"]    #  0x21cc    (en: 'right harpoon over left harpoon')
+ - "⇐": [t: "dobbeltstreget venstrepil"]                 #  0x21d0    (en: 'leftwards double arrow')
+ - "⇔": [t: "er ensbetydende med"]       #  0x21d4    (en: 'left right double arrow')
+ - "∀": [t: "for alle"]                             #  0x2200    (en: 'for all')
+ - "∁":                                             #  0x2201   # audit-ignore
+     - t: "komplementærmængden til"                              #     (en: 'complement of')
+ - "∃": [t: "der eksisterer"]                        #  0x2203    (en: 'there exists')
+ - "∄": [t: "der eksisterer ikke"]                   #  0x2204    (en: 'there does not exist')
+ - "∅": [t: "den tomme mængde"]                        #  0x2205    (en: 'empty set')
+ - "∇": [t: "nabla"]                     # 0x2207 (en: 'gradient of', google: 'lutning av')
+ - "∋": [t: "indeholder elementet"]               #  0x220b    (en: 'contains the member')
+ - "∏": [t: "produktet"]                              #  0x220f    (en: 'product')
+ - "∑": [t: "sum"]                                #  0x2211    (en: 'sum')
+ - "−": [t: "minus"]                                #  0x2212
+ - "∓": [t: "minus plus"]                           #  0x2213    (en: 'minus or plus')
+ - "∖": [t: "minus"]                                #  0x2216    (en: 'set minus')
+ - "∗": [t: "gange"]                    #  0x2217    (en: 'times')
+ - "∘": [t: "sammensat med"]                                  #  0x2218    (en: 'composed with')
+ - "∙":                                            # 0x2219
+    - test:
+        - if: "not(ancestor-or-self::*[contains(@data-intent-property, ':literal:')]) and preceding-sibling::*[1][self::m:unit or contains(@data-intent-property, ':unit:')] and following-sibling::*[1][self::m:unit or contains(@data-intent-property, ':unit:')]"
+          then: [t: ""]
+        - else_if: "@data-chem-formula-op"
+          then: [t: "gange"]
+          else: [t: "gange"]
+ - "∛":                                             #  0x221b       # audit-ignore
+     - t: "kubikroden af"                                #     (en: 'cube root of')
+ - "∞": [t: "uendelig"]                           #  0x221e    (en: 'infinity')
+ - "∠": [t: "vinkel"]                               #  0x2220    (en: 'angle')
+ - "∡": [t: "målt vinkel"]                          #  0x2221    (en: 'measured angle')
+ - "∣":                                          #  0x2223    (en: 'divides')
+    # P(A ∣ B): LaTeX writes \mid as U+2223 -- read it like "|" there (same test as DefaultToGiven for "|")
+    - test:
+        if: "count(preceding-sibling::*)=1 and count(following-sibling::*)=1 and ../../../*[1][.='P']"
+        then: [pause: short, t: "givet"]
+        else: [t: "går op i"]
+ - "∤": [t: "går ikke op i"]                           #  0x2224    (en: 'does not divide')
+ - "∧": [t: "og"]                                  #  0x2227    (en: 'and')
+ - "∨": [t: "eller"]                                #  0x2228    (en: 'or')
+ - "∩": [t: "snit"]                                #  0x2229    (en: 'intersection')
+ - "∪": [t: "forenet med"]                                #  0x222a
+ - "∫": [t: "integralet"]                             #  0x222b
+ - "∬": [t: "dobbeltintegralet"]                      #  0x222c    (en: 'double integral')
+ - "∭": [t: "tripelintegralet"]                     #  0x222d    (en: 'triple integral')
+ - "∮": [t: "kurveintegralet"]                         #  0x222e    (en: 'contour integral')
+ - "∴": [t: "derfor"]                               #  0x2234    (en: 'therefore')
+ - "∵": [t: "fordi"]                         #  0x2235    (en: 'because')
+ - "∼":                                   #  0x223c (en: 'varies with')  # audit-ignore
+     - test: 
+        if: "$Verbosity!='Terse'"
+        then: [t: "er"]
+     - t: "proportional med"
+ - "≃":                                             #  0x2243
+     - test: 
+        if: "$Verbosity!='Terse'"
+        then: [t: "er"]
+     - t: "asymptotisk lig med"              #     (en: 'asymptotically equal to', MathPlayer: 'asymptotically lika med', google: 'asymptotisk lik')
+ - "≅":                                             #  0x2245
+     - test: 
+        if: "$Verbosity!='Terse'"
+        then: [t: "er"]
+     - t: "tilnærmelsesvis lig med"               #     (en: 'approximately equal to', MathPlayer: 'approximativt lika med', google: 'omtrent lik')
+ - "≈":                                             #  0x2248
+     - test: 
+        if: "$Verbosity!='Terse'"
+        then: [t: "er"]
+     - t: "tilnærmelsesvis lig med"                         #     (en: 'almost equal to', SRE: 'är nästan lika med')
+ - "≔": [t: "defineret som"]                    #  0x2254    (en: 'colon equals', MathPlayer: 'kolon lika med', google: 'kolon är lika med')
+ - "≜": [t: "delta lig med"]                       #  0x225c    (en: 'delta equals')
+ - "≝": [t: "er per definition lig med"]              #  0x225d    (en: 'is defined to be')
+ - "≪":                                             #  0x226a
+     - test: 
+         if: "$Verbosity!='Terse'"
+         then: [t: "er"]                            #     (en: 'is', google translation)
+     - t: "meget mindre end"                        #     (en: 'much less than')
+ - "≫":                                             #  0x226b
+     - test: 
+         if: "$Verbosity!='Terse'"
+         then: [t: "er"]                            #     (en: 'is', google translation)
+     - t: "meget større end"                        #     (en: 'much greater than')
+ - "≺": [t: "går forud for"]                          #  0x227a    (en: 'precedes')
+ - "≻": [t: "følger efter"]                         #  0x227b    (en: 'succeeds')
+ - "⊈":                                             #  0x2288
+     - test: 
+         if: "$Verbosity!='Terse'"
+         then: [t: "er"]                            #     (en: 'is', google translation)
+     - t: "hverken en delmængde af eller lig med"                     #     (en: 'neither a subset of nor equal to')
+ - "⊉":                                             #  0x2289
+     - test: 
+         if: "$Verbosity!='Terse'"
+         then: [t: "er"]                            #     (en: 'is', google translation)
+     - t: "hverken en overmængde af eller lig med"                     #     (en: 'neither a superset of nor equal to')
+ - "⊊":         #  0x228a    (en: 'subset of with not equal to')        # audit-ignore
+# SWEDISH: added test    
+    - test: 
+         if: "$Verbosity!='Terse'"
+         then: [t: "er en"]                         
+    - t: "ægte delmængde af"
+ - "⊕": [t: "direkte sum"]                          #  0x2295    (en: 'circled plus')
+ - "⊖": [t: "symmetrisk differens"]                         #  0x2296    (en: 'circled minus')
+ - "⊗": [t: "tensorprodukt"]                         #  0x2297    (en: 'circled times')
+ - "⊙": [t: "direkte produkt"]                           #  0x2299    (en: 'circled dot operator')
+ - "⊢": [t: "beviser"]                           #  0x22a2    (en: 'proves')
+ - "⊤": [t: "top"]                             #  0x22a4    (en: 'top')
+ - "⊨":                                             #  0x22a8
+     - test: 
+         if: "$Verbosity!='Terse'"
+         then: [t: "er"]                            #     (en: 'is', google translation)
+     - t: "sandt"                                    #     (en: 'true')
+ - "⋂": [t: "snit"]                                #  0x22c2    (en: 'intersection')
+ - "⋃": [t: "forenet med"]                                #  0x22c3
+ - "⋅":                                             # 0x22c5
+    - test:
+        - if: "not(ancestor-or-self::*[contains(@data-intent-property, ':literal:')]) and preceding-sibling::*[1][self::m:unit or contains(@data-intent-property, ':unit:')] and following-sibling::*[1][self::m:unit or contains(@data-intent-property, ':unit:')]"
+          then: [t: ""]
+        - else_if: "@data-chem-formula-op"
+          then: [t: "gange"]
+          else: [t: "gange"]
+ - "⋮": [t: "lodrette prikker"]                      #  0x22ee    (en: 'vertical ellipsis')
+ - "⋯": [t: "prik prik prik"]           #  0x22ef    (en: 'dot dot dot')
+ - "⋱": [t: "diagonale prikker nedad"]            #  0x22f1    (en: 'diagonal ellipsis')
+ - "⌈": [t: "venstre loft"]                          #  0x2308    (en: 'left ceiling')
+ - "⌉": [t: "højre loft"]                            #  0x2309    (en: 'right ceiling')
+ - "⌊": [t: "venstre gulv"]                         #  0x230a    (en: 'left floor')
+ - "⌋": [t: "højre gulv"]                           #  0x230b    (en: 'right floor')
+ - "①-⑨":                                           #  0x2460 - 0x2469
+    # SWEDISH: switched order
+    - SPELL: "translate('.', '①②③④⑤⑥⑦⑧⑨', '123456789')"
+    - t: "i cirkel"                    #     (en: 'circled')
+ - "⑴-⑼":                                           #  0x2474 - 0x247d
+    # SWEDISH: switched order
+    - SPELL: "translate('.', '⑴⑵⑶⑷⑸⑹⑺⑻⑼', '123456789')"
+    - t: "i parentes"                             #     (en: 'parenthesized', google translation)
+ - "⒈-⒐":                                           #  0x2488 - 0x2491
+    - SPELL: "translate('.', '⒈⒉⒊⒋⒌⒍⒎⒏⒐', '123456789')"
+    - t: "med punktum"                               #     (en: 'with period', google translation)
+ - "⒜-⒵":                                           #  0x249c - 0x24b5
+    # SWEDISH: switched order
+    - SPELL: "translate('.', '⒜⒝⒞⒟⒠⒡⒢⒣⒤⒥⒦⒧⒨⒩⒪⒫⒬⒭⒮⒯⒰⒱⒲⒳⒴⒵', 'abcdefghijklmnopqrstuvwxyz')"
+    - t: "i parentes"                             #     (en: 'parenthesized', google translation)
+ - "Ⓐ-Ⓩ":                                          # 0x24b6 - 0x24cf
+    # SWEDISH: switched order
+    - SPELL: "translate('.', 'ⒶⒷⒸⒹⒺⒻⒼⒽⒾⒿⓀⓁⓂⓃⓄⓅⓆⓇⓈⓉⓊⓋⓌⓍⓎⓏ', 'ABCDEFGHIJKLMNOPQRSTUVWXYZ')"
+    - t: "i cirkel"                                 #     (en: 'circled', google translation)
+ - "🅐-🅩":                                         # 0x1f150 - 0x1f169
+    # switched order
+    - SPELL: "translate('.', '🅐🅑🅒🅓🅔🅕🅖🅗🅘🅙🅚🅛🅜🅝🅞🅟🅠🅡🅢🅣🅤🅥🅦🅧🅨🅩', 'ABCDEFGHIJKLMNOPQRSTUVWXYZ')"
+    - t: "i udfyldt cirkel"                                     #  (en: 'black circled', google translation)
+ - "ⓐ-ⓩ":                                           #  0x24d0 - 0x24e9
+    # SWEDISH: switched order
+    - SPELL: "translate('.', 'ⓐⓑⓒⓓⓔⓕⓖⓗⓘⓙⓚⓛⓜⓝⓞⓟⓠⓡⓢⓣⓤⓥⓦⓧⓨⓩ', 'abcdefghijklmnopqrstuvwxyz')"
+    - t: "i cirkel"                                 #     (en: 'circled', google translation)
+ - "⓵-⓽":                                           #  0x24f5 - 0x24fe
+    # SWEDISH: switched order
+    - SPELL: "translate('.', '⓵⓶⓷⓸⓹⓺⓻⓼⓽', '123456789')"
+    - t: "i dobbeltcirkel"                          #     (en: 'double circled', google translation)
+ - "□": [t: "hvidt kvadrat"]                          #  0x25a1    (en: 'white square')
+ - "△": [t: "hvid trekant"]         #  0x25b3    (en: 'white up pointing triangle')
+ - "○": [t: "hvid cirkel"]                           #  0x25cb    (en: 'white circle')
+ - "●": [t: "sort cirkel"]                         #  0x25cf    (en: 'black circle')
+ - "◦": [t: "hvidt punkt"]                                  #  0x25e6    (en: 'composition')
+ - "★": [t: "sort stjerne"]                          # 0x2605
+ - "⟂⊥":                                          # 0x27c2, 22A5 (22A5 wrongly used for perpendicular by most editors)
+     - test:
+        - if: "$SpeechStyle = 'LiteralSpeak' and text()='⊥'"   # 22A5 (up tack/bottom)
+          then: [t: "bund"]
+        - else:
+          - test:
+              if: "$Verbosity!='Terse'"
+              then: [t: "er"]
+          - t: "vinkelret på"
+ - "⟨": [t: "venstre vinkelparentes"]               #  0x27e8    (en: 'left angle bracket')
+ - "⟩": [t: "højre vinkelparentes"]                 #  0x27e9    (en: 'right angle bracket')
+ - "⟵": [t: "lang venstrepil"]                  #  0x27f5    (en: 'long leftwards arrow')
+ - "⟶": [t: "lang højrepil"]                    #  0x27f6    (en: 'long rightwards arrow')
+ - "⟹": [t: "medfører"]             #  0x27f9    (en: 'long rightwards double arrow')
+ - "⟺": [t: "er ensbetydende med"]    #  0x27fa    (en: 'long left right double arrow')
+ - "ⅅ":
+    - SPELL: "translate('.', 'ⅅ', 'DD')"           #  0xed16, 0x2145
+
+# The private use chars are from MathType
+ - "𝔄-𝔜":                                           #  0x1d504 - 0x1d51d ('z' version is reserved)
+    - t: "fraktur"                                  #     (google translation)
+    - SPELL: "translate('.', '𝔄𝔅𝔆𝔇𝔈𝔉𝔊𝔋𝔌𝔍𝔎𝔏𝔐𝔑𝔒𝔓𝔔𝔕𝔖𝔗𝔘𝔙𝔚𝔛𝔜', 'ABCDEFGHIJKLMNOPQRSTUVWXY')"
+ - "-":                                           #  0xf000 - 0xf018
+    - t: "fraktur"                                  #     (google translation)
+    - SPELL: "translate('.', '', 'ABCDEFGHIJKLMNOPQRSTUVWXY')"
+ - "𝔞-𝔷":                                           #  0x1d51e - 0x1d537
+    - t: "fraktur"                                  #     (google translation)
+    - SPELL: "translate('.', '𝔞𝔟𝔠𝔡𝔢𝔣𝔤𝔥𝔦𝔧𝔨𝔩𝔪𝔫𝔬𝔭𝔮𝔯𝔰𝔱𝔲𝔳𝔴𝔵𝔶𝔷', 'abcdefghijklmnopqrstuvwxyz')"
+ - "-":                                           #  0xf01a - 0xf033
+    - t: "fraktur"                                  #     (google translation)
+    - SPELL: "translate('.', '', 'abcdefghijklmnopqrstuvwxyz')"
+ - "𝕬-𝖅":                                           #  0x1D56C - 0x1D585
+    - t: "fraktur"                             #     (google translation)
+    - test:
+        if: "not($IgnoreBold)"
+        then: [t: "fed"]
+    - SPELL: "translate('.', '𝕬𝕭𝕮𝕯𝕰𝕱𝕲𝕳𝕴𝕵𝕶𝕷𝕸𝕹𝕺𝕻𝕼𝕽𝕾𝕿𝖀𝖁𝖂𝖃𝖄𝖅', 'ABCDEFGHIJKLMNOPQRSTUVWXYZ')"
+ - "-":                                           #  0xf040 - 0xf059
+    - t: "fraktur"                             #     (google translation)
+    - test:
+        if: "not($IgnoreBold)"
+        then: [t: "fed"]
+    - SPELL: "translate('.', '', 'ABCDEFGHIJKLMNOPQRSTUVWXYZ')"
+ - "𝖆-𝖟":                                           #  0x1d586 - 0x1d59f
+    - t: "fraktur"                             #     (google translation)
+    - test:
+        if: "not($IgnoreBold)"
+        then: [t: "fed"]
+    - SPELL: "translate('.', '𝖆𝖇𝖈𝖉𝖊𝖋𝖌𝖍𝖎𝖏𝖐𝖑𝖒𝖓𝖔𝖕𝖖𝖗𝖘𝖙𝖚𝖛𝖜𝖝𝖞𝖟', 'abcdefghijklmnopqrstuvwxyz')"
+ - "-":                                           #  0xf05a - 0xf073
+    - t: "fraktur"                             #     (google translation)
+    - test:
+        if: "not($IgnoreBold)"
+        then: [t: "fed"]
+    - SPELL: "translate('.', '', 'abcdefghijklmnopqrstuvwxyz')"
+
+ # double struck (blackboard bold) chars in math alphabetic block and also MathType private use area
+ # Some of these are reserved because they were used in Plane 0 -- that shouldn't be an issue other than causing the other chars to not display
+ - "𝔸-𝕐":                                           #  0x1d504 - 0x1d51d ('z' version is reserved)
+    - t: "dobbeltstreget"                   #     (en: 'double struck', google translation)
+    - SPELL: "translate('.', '𝔸𝔹𝔺𝔻𝔼𝔽𝔾𝔿𝕀𝕁𝕂𝕃𝕄𝕅𝕆𝕇𝕈𝕉𝕊𝕋𝕌𝕍𝕎𝕏𝕐', 'ABCDEFGHIJKLMNOPQRSTUVWXYZ')"
+ - "-":                                           #  0xf080 - 0xf098
+    - t: "dobbeltstreget"                   #     (en: 'double struck', google translation)
+    - SPELL: "translate('.', '', 'ABCDEFGHIJKLMNOPQRSTUVWXYZ')"
+ - "𝕒-𝕫":                                           #  0x1d552 - 0x1d56b
+    - t: "dobbeltstreget"                   #     (en: 'double struck', google translation)
+    - SPELL: "translate('.', '𝕒𝕓𝕔𝕕𝕖𝕗𝕘𝕙𝕚𝕛𝕜𝕝𝕞𝕟𝕠𝕡𝕢𝕣𝕤𝕥𝕦𝕧𝕨𝕩𝕪𝕫', 'abcdefghijklmnopqrstuvwxyz')"
+ - "-":                                           #  0xf09a - 0xf0b3
+    - t: "dobbeltstreget"                   #     (en: 'double struck', google translation)
+    - SPELL: "translate('.', '', 'abcdefghijklmnopqrstuvwxyz')"
+ - "𝟘-𝟡":                                           #  0x1d7d8 - 0x1d7e1
+    - t: "dobbeltstreget"                   #     (en: 'double struck', google translation)
+    - SPELL: "translate('.', '𝟘𝟙𝟚𝟛𝟜𝟝𝟞𝟟𝟠𝟡', '0123456789')"
+ - "-":                                           #  0xf0c0 - 0xf0c9
+    - t: "dobbeltstreget"                   #     (en: 'double struck', google translation)
+    - SPELL: "translate('.', '', '0123456789')"
+ - "𝒜-𝒵":                                           #  0x1d49c - 0x1d4b5
+    - t: "skriveskrift"                                    #     (en: 'script', google translation)
+    - SPELL: "translate('.', '𝒜𝒝𝒞𝒟𝒠𝒡𝒢𝒣𝒤𝒥𝒦𝒧𝒨𝒩𝒪𝒫𝒬𝒭𝒮𝒯𝒰𝒱𝒲𝒳𝒴𝒵', 'ABCDEFGHIJKLMNOPQRSTUVWXYZ')"
+ - "-":                                           #  0xf100 - 0xf119
+    - t: "skriveskrift"                                    #     (en: 'script', google translation)
+    - SPELL: "translate('.', '', 'ABCDEFGHIJKLMNOPQRSTUVWXYZ')"
+ - "𝒶-𝓏":                                           #  0x1d4b6 - 0x1d4cf
+    - t: "skriveskrift"                                    #     (en: 'script', google translation)
+    - SPELL: "translate('.', '𝒶𝒷𝒸𝒹𝒺𝒻𝒼𝒽𝒾𝒿𝓀𝓁𝓂𝓃𝓄𝓅𝓆𝓇𝓈𝓉𝓊𝓋𝓌𝓍𝓎𝓏', 'abcdefghijklmnopqrstuvwxyz')"
+ - "-":                                           #  0xf11a - 0xf133
+    - t: "skriveskrift"                                    #     (en: 'script', google translation)
+    - SPELL: "translate('.', '', 'abcdefghijklmnopqrstuvwxyz')"
+
+ # bold script chars in math alphabetic block and also MathType private use area
+ - "𝓐-𝓩":                                           #  0x1d4d0 - 0x1d4e9
+    - t: "skriveskrift"                            #     (en: 'script bold', google translation)
+    - test:
+        if: "not($IgnoreBold)"
+        then: [t: "fed"]
+    - SPELL: "translate('.', '𝓐𝓑𝓒𝓓𝓔𝓕𝓖𝓗𝓘𝓙𝓚𝓛𝓜𝓝𝓞𝓟𝓠𝓡𝓢𝓣𝓤𝓥𝓦𝓧𝓨𝓩', 'ABCDEFGHIJKLMNOPQRSTUVWXYZ')"
+ - "-":                                           #  0xf140 - 0xf159
+    - t: "skriveskrift"                            #     (en: 'script bold', google translation)
+    - test:
+        if: "not($IgnoreBold)"
+        then: [t: "fed"]
+    - SPELL: "translate('.', '', 'ABCDEFGHIJKLMNOPQRSTUVWXYZ')"
+ - "𝓪-𝔃":                                           #  0x1d4ea - 0x1d503
+    - t: "skriveskrift"                            #     (en: 'script bold', google translation)
+    - test:
+        if: "not($IgnoreBold)"
+        then: [t: "fed"]
+    - SPELL: "translate('.', '𝓪𝓫𝓬𝓭𝓮𝓯𝓰𝓱𝓲𝓳𝓴𝓵𝓶𝓷𝓸𝓹𝓺𝓻𝓼𝓽𝓾𝓿𝔀𝔁𝔂𝔃', 'abcdefghijklmnopqrstuvwxyz')"
+ - "-":                                           #  0xf15a - 0xf173
+    - t: "skriveskrift"                            #     (en: 'script bold', google translation)
+    - test:
+        if: "not($IgnoreBold)"
+        then: [t: "fed"]
+    - SPELL: "translate('.', '', 'abcdefghijklmnopqrstuvwxyz')"
+ - "-":                                           #  0xf180 - 0xf199
+    - SPELL: "translate('.', '', 'ABCDEFGHIJKLMNOPQRSTUVWXYZ')"
+ - "":                                     #  0xf201 - 0xf209
+    - t: "dobbeltstreget"                   #     (en: 'double struck', google translation)
+    - SPELL: "translate('.', '', 'ΔΨΛΠΣΘΓΩΥ')"
+ - "-":                                           #  0xf220 - 0xf236
+    - t: "dobbeltstreget"                   #     (en: 'double struck', google translation)
+    - SPELL: "translate('.', '', 'ΑΒΓΔΕΖΗΘΙΚΛΜΝΞΟΠΡ΢ΣΤΥΦΧΨΩ')"
+ - "𝐀-𝐙":                                           #  0x1d400 - 0x1d419
+    - test:
+        if: "not($IgnoreBold)"
+        then: [t: "fed"]
+    - SPELL: "translate('.', '𝐀𝐁𝐂𝐃𝐄𝐅𝐆𝐇𝐈𝐉𝐊𝐋𝐌𝐍𝐎𝐏𝐐𝐑𝐒𝐓𝐔𝐕𝐖𝐗𝐘𝐙', 'ABCDEFGHIJKLMNOPQRSTUVWXYZ')"
+ - "-":                                           #  0xf260 - 0xf279
+    - test:
+        if: "not($IgnoreBold)"
+        then: [t: "fed"]
+    - SPELL: "translate('.', '', 'ABCDEFGHIJKLMNOPQRSTUVWXYZ')"
+ - "𝐚-𝐳":                                           #  0x1d41a - 0x1d433
+    - test:
+        if: "not($IgnoreBold)"
+        then: [t: "fed"]
+    - SPELL: "translate('.', '𝐚𝐛𝐜𝐝𝐞𝐟𝐠𝐡𝐢𝐣𝐤𝐥𝐦𝐧𝐨𝐩𝐪𝐫𝐬𝐭𝐮𝐯𝐰𝐱𝐲𝐳', 'abcdefghijklmnopqrstuvwxyz')"
+ - "-":                                           #  0xf27a - 0xf293
+    - test:
+        if: "not($IgnoreBold)"
+        then: [t: "fed"]
+    - SPELL: "translate('.', '', 'abcdefghijklmnopqrstuvwxyz')"
+ - "𝐴-𝑍":                                           #  0x1d434 - 0x1d44d
+    - SPELL: "translate('.', '𝐴𝐵𝐶𝐷𝐸𝐹𝐺𝐻𝐼𝐽𝐾𝐿𝑀𝑁𝑂𝑃𝑄𝑅𝑆𝑇𝑈𝑉𝑊𝑋𝑌𝑍', 'ABCDEFGHIJKLMNOPQRSTUVWXYZ')"
+ - "-":                                           #  0xf294 - 0xf2ad
+    - SPELL: "translate('.', '', 'ABCDEFGHIJKLMNOPQRSTUVWXYZ')"
+ - "𝑎-𝑧":                                           #  0x1d44e - 0x1d467
+    - SPELL: "translate('.', '𝑎𝑏𝑐𝑑𝑒𝑓𝑔𝑕𝑖𝑗𝑘𝑙𝑚𝑛𝑜𝑝𝑞𝑟𝑠𝑡𝑢𝑣𝑤𝑥𝑦𝑧', 'abcdefghijklmnopqrstuvwxyz')"
+ - "-":                                           #  0xf2ae - 0xf2c7
+    - SPELL: "translate('.', '', 'abcdefghijklmnopqrstuvwxyz')"
+ - "𝑨-𝒁":                                           #  0x1d468 - 0x1d481
+    - test:
+        if: "not($IgnoreBold)"
+        then: [t: "fed"]
+    - SPELL: "translate('.', '𝑨𝑩𝑪𝑫𝑬𝑭𝑮𝑯𝑰𝑱𝑲𝑳𝑴𝑵𝑶𝑷𝑸𝑹𝑺𝑻𝑼𝑽𝑾𝑿𝒀𝒁', 'ABCDEFGHIJKLMNOPQRSTUVWXYZ')"
+ - "-":                                           #  0xf2c8 - 0xf2e1
+    - test:
+        if: "not($IgnoreBold)"
+        then: [t: "fed"]
+    - SPELL: "translate('.', '', 'ABCDEFGHIJKLMNOPQRSTUVWXYZ')"
+ - "𝒂-𝒛":                                           #  0x1d482 - 0x1d49b
+    - test:
+        if: "not($IgnoreBold)"
+        then: [t: "fed"]
+    - SPELL: "translate('.', '𝒂𝒃𝒄𝒅𝒆𝒇𝒈𝒉𝒊𝒋𝒌𝒍𝒎𝒏𝒐𝒑𝒒𝒓𝒔𝒕𝒖𝒗𝒘𝒙𝒚𝒛', 'abcdefghijklmnopqrstuvwxyz')"
+ - "-":                                           #  0xf2e2 - 0xf2fb
+    - test:
+        if: "not($IgnoreBold)"
+        then: [t: "fed"]
+    - SPELL: "translate('.', '', 'abcdefghijklmnopqrstuvwxyz')"
+ - "𝖠-𝖹":                                           #  0x1d5a0 - 0x1d5b9
+    - SPELL: "translate('.', '𝖠𝖡𝖢𝖣𝖤𝖥𝖦𝖧𝖨𝖩𝖪𝖫𝖬𝖭𝖮𝖯𝖰𝖱𝖲𝖳𝖴𝖵𝖶𝖷𝖸𝖹', 'ABCDEFGHIJKLMNOPQRSTUVWXYZ')"
+ - "-":                                           #  0xf300 - 0xf319
+    - SPELL: "translate('.', '', 'ABCDEFGHIJKLMNOPQRSTUVWXYZ')"
+ - "𝖺-𝗓":                                           #  0x1d5ba - 0x1d5d3
+    - SPELL: "translate('.', '𝖺𝖻𝖼𝖽𝖾𝖿𝗀𝗁𝗂𝗃𝗄𝗅𝗆𝗇𝗈𝗉𝗊𝗋𝗌𝗍𝗎𝗏𝗐𝗑𝗒𝗓', 'abcdefghijklmnopqrstuvwxyz')"
+ - "-":                                           #  0xf31a - 0xf333
+    - SPELL: "translate('.', '', 'abcdefghijklmnopqrstuvwxyz')"
+ - "𝗔-𝗭":                                           #  0x1d5d4 - 0x1d5ed
+    - test:
+        if: "not($IgnoreBold)"
+        then: [t: "fed"]
+    - SPELL: "translate('.', '𝗔𝗕𝗖𝗗𝗘𝗙𝗚𝗛𝗜𝗝𝗞𝗟𝗠𝗡𝗢𝗣𝗤𝗥𝗦𝗧𝗨𝗩𝗪𝗫𝗬𝗭', 'ABCDEFGHIJKLMNOPQRSTUVWXYZ')"
+ - "-":                                           #  0xf334 - 0xf34d
+    - test:
+        if: "not($IgnoreBold)"
+        then: [t: "fed"]
+    - SPELL: "translate('.', '', 'ABCDEFGHIJKLMNOPQRSTUVWXYZ')"
+ - "𝗮-𝘇":                                           #  0x1d5ee - 0x1d607
+    - test:
+        if: "not($IgnoreBold)"
+        then: [t: "fed"]
+    - SPELL: "translate('.', '𝗮𝗯𝗰𝗱𝗲𝗳𝗴𝗵𝗶𝗷𝗸𝗹𝗺𝗻𝗼𝗽𝗾𝗿𝘀𝘁𝘂𝘃𝘄𝘅𝘆𝘇', 'abcdefghijklmnopqrstuvwxyz')"
+ - "-":                                           #  0xf34e - 0xf367
+    - test:
+        if: "not($IgnoreBold)"
+        then: [t: "fed"]
+    - SPELL: "translate('.', '', 'abcdefghijklmnopqrstuvwxyz')"
+ - "𝘈-𝘡":                                           #  0x1d608 - 0x1d621
+    - SPELL: "translate('.', '𝘈𝘉𝘊𝘋𝘌𝘍𝘎𝘏𝘐𝘑𝘒𝘓𝘔𝘕𝘖𝘗𝘘𝘙𝘚𝘛𝘜𝘝𝘞𝘟𝘠𝘡', 'ABCDEFGHIJKLMNOPQRSTUVWXYZ')"
+ - "-":                                           #  0xf368 - 0xf381
+    - SPELL: "translate('.', '', 'ABCDEFGHIJKLMNOPQRSTUVWXYZ')"
+ - "𝘢-𝘻":                                           #  0x1d622 - 0x1d63b
+    - SPELL: "translate('.', '𝘢𝘣𝘤𝘥𝘦𝘧𝘨𝘩𝘪𝘫𝘬𝘭𝘮𝘯𝘰𝘱𝘲𝘳𝘴𝘵𝘶𝘷𝘸𝘹𝘺𝘻', 'abcdefghijklmnopqrstuvwxyz')"
+ - "-":                                           #  0xf382 - 0xf39b
+    - SPELL: "translate('.', '', 'abcdefghijklmnopqrstuvwxyz')"
+ - "𝘼-𝙕":                                           #  0x1d63c - 0x1d655
+    - test:
+        if: "not($IgnoreBold)"
+        then: [t: "fed"]
+    - SPELL: "translate('.', '𝘼𝘽𝘾𝘿𝙀𝙁𝙂𝙃𝙄𝙅𝙆𝙇𝙈𝙉𝙊𝙋𝙌𝙍𝙎𝙏𝙐𝙑𝙒𝙓𝙔𝙕', 'ABCDEFGHIJKLMNOPQRSTUVWXYZ')"
+ - "-":                                           #  0xf39c - 0xf3b5
+    - test:
+        if: "not($IgnoreBold)"
+        then: [t: "fed"]
+    - SPELL: "translate('.', '', 'ABCDEFGHIJKLMNOPQRSTUVWXYZ')"
+ - "𝙖-𝙯":                                           #  0x1d656 - 0x1d66f
+    - test:
+        if: "not($IgnoreBold)"
+        then: [t: "fed"]
+    - SPELL: "translate('.', '𝙖𝙗𝙘𝙙𝙚𝙛𝙜𝙝𝙞𝙟𝙠𝙡𝙢𝙣𝙤𝙥𝙦𝙧𝙨𝙩𝙪𝙫𝙬𝙭𝙮𝙯', 'abcdefghijklmnopqrstuvwxyz')"
+ - "-":                                           #  0xf3b6 - 0xf3cf
+    - test:
+        if: "not($IgnoreBold)"
+        then: [t: "fed"]
+    - SPELL: "translate('.', '', 'abcdefghijklmnopqrstuvwxyz')"
+ - "𝙰-𝚉":                                           #  0x1d670 - 0x1d689
+    - SPELL: "translate('.', '𝙰𝙱𝙲𝙳𝙴𝙵𝙶𝙷𝙸𝙹𝙺𝙻𝙼𝙽𝙾𝙿𝚀𝚁𝚂𝚃𝚄𝚅𝚆𝚇𝚈𝚉', 'ABCDEFGHIJKLMNOPQRSTUVWXYZ')"
+ - "-":                                           #  0xf3d0 - 0xf3e9
+    - SPELL: "translate('.', '', 'ABCDEFGHIJKLMNOPQRSTUVWXYZ')"
+ - "𝚊-𝚣":                                           #  0x1d68a - 0x1d6a3
+    - SPELL: "translate('.', '𝚊𝚋𝚌𝚍𝚎𝚏𝚐𝚑𝚒𝚓𝚔𝚕𝚖𝚗𝚘𝚙𝚚𝚛𝚜𝚝𝚞𝚟𝚠𝚡𝚢𝚣', 'abcdefghijklmnopqrstuvwxyz')"
+ - "-":                                           #  0xf3ea - 0xf403
+    - SPELL: "translate('.', '', 'abcdefghijklmnopqrstuvwxyz')"
+ - "𝚨-𝛀":                                           #  0x1d6a8 - 0x1d6c0
+    - test:
+        if: "not($IgnoreBold)"
+        then: [t: "fed"]
+    - SPELL: "translate('.', '𝚨𝚩𝚪𝚫𝚬𝚭𝚮𝚯𝚰𝚱𝚲𝚳𝚴𝚵𝚶𝚷𝚸𝚹𝚺𝚻𝚼𝚽𝚾𝚿𝛀', 'ΑΒΓΔΕΖΗΘΙΚΛΜΝΞΟΠΡ΢ΣΤΥΦΧΨΩ')"
+ - "-":                                           #  0xf408 - 0xf420
+    - test:
+        if: "not($IgnoreBold)"
+        then: [t: "fed"]
+    - SPELL: "translate('.', '', 'ΑΒΓΔΕΖΗΘΙΚΛΜΝΞΟΠΡ΢ΣΤΥΦΧΨΩ')"
+ - "𝛂-𝛚":                                           #  0x1d6c2 - 0x1d6da
+    - test:
+        if: "not($IgnoreBold)"
+        then: [t: "fed"]
+    - SPELL: "translate('.', '𝛂𝛃𝛄𝛅𝛆𝛇𝛈𝛉𝛊𝛋𝛌𝛍𝛎𝛏𝛐𝛑𝛒𝛓𝛔𝛕𝛖𝛗𝛘𝛙𝛚', 'αβγδεζηθικλμνξοπρςστυφχψω')"
+ - "-":                                           #  0xf422 - 0xf43a
+    - test:
+        if: "not($IgnoreBold)"
+        then: [t: "fed"]
+    - SPELL: "translate('.', '', 'αβγδεζηθικλμνξοπρςστυφχψω')"
+ - "𝛛𝛜𝛝𝛞𝛟𝛠𝛡":                                       #  0x1D6DB - 0x1D6E1
+    - test:
+        if: "not($IgnoreBold)"
+        then: [t: "fed"]
+    - SPELL: "translate('.', '𝛛𝛜𝛝𝛞𝛟𝛠𝛡', '∂εθκφρπ')"
+ - "":                                       #  0xF43C - 0xF441
+    - test:
+        if: "not($IgnoreBold)"
+        then: [t: "fed"]
+    - SPELL: "translate('.', '', '∂εθκφρπ')"
+ - "𝛢-𝛺":                                           #  0x1d6e2 - 0x1d6fa
+    - SPELL: "translate('.', '𝛢𝛣𝛤𝛥𝛦𝛧𝛨𝛩𝛪𝛫𝛬𝛭𝛮𝛯𝛰𝛱𝛲𝛳𝛴𝛵𝛶𝛷𝛸𝛹𝛺', 'ΑΒΓΔΕΖΗΘΙΚΛΜΝΞΟΠΡ΢ΣΤΥΦΧΨΩ')"
+ - "-":                                           #  0xf442 - 0xf45a
+    - SPELL: "translate('.', '', 'ΑΒΓΔΕΖΗΘΙΚΛΜΝΞΟΠΡ΢ΣΤΥΦΧΨΩ')"
+ - "𝛼-𝜔":                                           #  0x1d6fc - 0x1d714
+    - SPELL: "translate('.', '𝛼𝛽𝛾𝛿𝜀𝜁𝜂𝜃𝜄𝜅𝜆𝜇𝜈𝜉𝜊𝜋𝜌𝜍𝜎𝜏𝜐𝜑𝜒𝜓𝜔', 'αβγδεζηθικλμνξοπρςστυφχψω')"
+ - "-":                                           #  0xf45c - 0xf474
+    - SPELL: "translate('.', '', 'αβγδεζηθικλμνξοπρςστυφχψω')"
+ - "𝜕𝜖𝜗𝜘𝜙𝜚𝜛":                                       #  0x1d715 - 0x1d71b
+    - SPELL: "translate('.', '𝜕𝜖𝜗𝜘𝜙𝜚𝜛', '∂εθκφρπ')"
+ - "":                                       #  0xf475  - 0xf47b
+    - SPELL: "translate('.', '', '∂εθκφρπ')"
+ - "𝜜-𝜴":                                           #  0x1d71c - 0x1d734
+    - test:
+        if: "not($IgnoreBold)"
+        then: [t: "fed"]
+    - SPELL: "translate('.', '𝜜𝜝𝜞𝜟𝜠𝜡𝜢𝜣𝜤𝜥𝜦𝜧𝜨𝜩𝜪𝜫𝜬𝜭𝜮𝜯𝜰𝜱𝜲𝜳𝜴', 'ΑΒΓΔΕΖΗΘΙΚΛΜΝΞΟΠΡ΢ΣΤΥΦΧΨΩ')"
+ - "-":                                           #  0xf47c - 0xf494
+    - test:
+        if: "not($IgnoreBold)"
+        then: [t: "fed"]
+    - SPELL: "translate('.', '', 'ΑΒΓΔΕΖΗΘΙΚΛΜΝΞΟΠΡ΢ΣΤΥΦΧΨΩ')"
+ - "𝜶-𝝎":                                           #  0x1d736 - 0x1d74e
+    - test:
+        if: "not($IgnoreBold)"
+        then: [t: "fed"]
+    - SPELL: "translate('.', '𝜶𝜷𝜸𝜹𝜺𝜻𝜼𝜽𝜾𝜿𝝀𝝁𝝂𝝃𝝄𝝅𝝆𝝇𝝈𝝉𝝊𝝋𝝌𝝍𝝎', 'αβγδεζηθικλμνξοπρςστυφχψω')"
+ - "-":                                           #  0xf496 - 0xf4ae
+    - test:
+        if: "not($IgnoreBold)"
+        then: [t: "fed"]
+    - SPELL: "translate('.', '', 'αβγδεζηθικλμνξοπρςστυφχψω')"
+ - "𝝏𝝐𝝑𝝒𝝓𝝔𝝕":                                       #  0x1d74f - 0x1d755
+    - test:
+        if: "not($IgnoreBold)"
+        then: [t: "fed"]
+    - SPELL: "translate('.', '𝝏𝝐𝝑𝝒𝝓𝝔𝝕', '∂εθκφρπ')"
+ - "":                                       #  0xf422 - 0xf43a
+    - test:
+        if: "not($IgnoreBold)"
+        then: [t: "fed"]
+    - SPELL: "translate('.', '', '∂εθκφρπ')"
+ - "𝝖-𝝮":                                           #  0x1d756 - 0x1d76e
+    - test:
+        if: "not($IgnoreBold)"
+        then: [t: "fed"]
+    - SPELL: "translate('.', '𝝖𝝗𝝘𝝙𝝚𝝛𝝜𝝝𝝞𝝟𝝠𝝡𝝢𝝣𝝤𝝥𝝦𝝧𝝨𝝩𝝪𝝫𝝬𝝭𝝮', 'ΑΒΓΔΕΖΗΘΙΚΛΜΝΞΟΠΡ΢ΣΤΥΦΧΨΩ')"
+ - "-":                                           #  0xf4b6 - 0xf4ce
+    - test:
+        if: "not($IgnoreBold)"
+        then: [t: "fed"]
+    - SPELL: "translate('.', '', 'ΑΒΓΔΕΖΗΘΙΚΛΜΝΞΟΠΡ΢ΣΤΥΦΧΨΩ')"
+ - "𝝰-𝞈":                                           #  0x1d770 - 0x1d788
+    - test:
+        if: "not($IgnoreBold)"
+        then: [t: "fed"]
+    - SPELL: "translate('.', '𝝰𝝱𝝲𝝳𝝴𝝵𝝶𝝷𝝸𝝹𝝺𝝻𝝼𝝽𝝾𝝿𝞀𝞁𝞂𝞃𝞄𝞅𝞆𝞇𝞈', 'αβγδεζηθικλμνξοπρςστυφχψω')"
+ - "-":                                           #  0xf4d0 - 0xf4e8
+    - test:
+        if: "not($IgnoreBold)"
+        then: [t: "fed"]
+    - SPELL: "translate('.', '', 'αβγδεζηθικλμνξοπρςστυφχψω')"
+ - "𝞉𝞊𝞋𝞌𝞍𝞎𝞏":                                       #  0x1d789 - 0x1d78f
+    - test:
+        if: "not($IgnoreBold)"
+        then: [t: "fed"]
+    - SPELL: "translate('.', '𝞉𝞊𝞋𝞌𝞍𝞎𝞏', '∂εθκφρπ')"
+ - "":                                       #  0xf4e9 - 0xf4ef
+    - test:
+        if: "not($IgnoreBold)"
+        then: [t: "fed"]
+    - SPELL: "translate('.', '', '∂εθκφρπ')"
+ - "𝞐-𝞨":                                           #  0x1d790 - 0x1d7a8
+    - test:
+        if: "not($IgnoreBold)"
+        then: [t: "fed"]
+    - SPELL: "translate('.', '𝞐𝞑𝞒𝞓𝞔𝞕𝞖𝞗𝞘𝞙𝞚𝞛𝞜𝞝𝞞𝞟𝞠𝞡𝞢𝞣𝞤𝞥𝞦𝞧𝞨', 'ΑΒΓΔΕΖΗΘΙΚΛΜΝΞΟΠΡ΢ΣΤΥΦΧΨΩ')"
+ - "-":                                           #  0xf4f0 - 0xf508
+    - test:
+        if: "not($IgnoreBold)"
+        then: [t: "fed"]
+    - SPELL: "translate('.', '', 'ΑΒΓΔΕΖΗΘΙΚΛΜΝΞΟΠΡ΢ΣΤΥΦΧΨΩ')"
+ - "𝞪-𝟂":                                           #  0x1d7aa - 0x1d7c2
+    - test:
+        if: "not($IgnoreBold)"
+        then: [t: "fed"]
+    - SPELL: "translate('.', '𝞪𝞫𝞬𝞭𝞮𝞯𝞰𝞱𝞲𝞳𝞴𝞵𝞶𝞷𝞸𝞹𝞺𝞻𝞼𝞽𝞾𝞿𝟀𝟁𝟂', 'αβγδεζηθικλμνξοπρςστυφχψω')"
+ - "-":                                           #  0xf50a - 0xf522
+    - test:
+        if: "not($IgnoreBold)"
+        then: [t: "fed"]
+    - SPELL: "translate('.', '', 'αβγδεζηθικλμνξοπρςστυφχψω')"
+ - "𝟃𝟄𝟅𝟆𝟇𝟈𝟉":                                       #  0x1d7c3 - 0x1d7c9
+    - test:
+        if: "not($IgnoreBold)"
+        then: [t: "fed"]
+    - SPELL: "translate('.', '𝟃𝟄𝟅𝟆𝟇𝟈𝟉', '∂εθκφρπ')"
+ - "":                                       #  0xf523 - 0xf529
+    - test:
+        if: "not($IgnoreBold)"
+        then: [t: "fed"]
+    - SPELL: "translate('.', '', '∂εθκφρπ')"
+ - "-":    # 0xf52e - 0xf537  (old MathType)
+    - test:
+        if: "not($IgnoreBold)"
+        then: [t: "fed"]
+    - SPELL: "translate('.', '', '0123456789')"
+ - "𝟎-𝟗":    # 0x1d7ce - 0x1d7d7  
+    - test:
+        if: "not($IgnoreBold)"
+        then: [t: "fed"]
+    - SPELL: "translate('.', '𝟎𝟏𝟐𝟑𝟒𝟓𝟔𝟕𝟖𝟗', '0123456789')"
+ - "-":    # 0xf542 - 0xf54b  (old MathType)
+    - SPELL: "translate('.', '', '0123456789')"
+ - "𝟢-𝟫":    # 0x1d7e2 - 0x1d7eb   (old MathType)
+    - SPELL: "translate('.', '𝟢𝟣𝟤𝟥𝟦𝟧𝟨𝟩𝟪𝟫', '0123456789')"
+ - "-":    # 0xf54c - 0xf555  
+    - test:
+        if: "not($IgnoreBold)"
+        then: [t: "fed"]
+    - SPELL: "translate('.', '', '0123456789')"
+ - "𝟬-𝟵":    # 0x1d7ec - 0x1d7f5  
+    - test:
+        if: "not($IgnoreBold)"
+        then: [t: "fed"]
+    - SPELL: "translate('.', '𝟬𝟭𝟮𝟯𝟰𝟱𝟲𝟳𝟴𝟵', '0123456789')"
+ - "-":    # 0xf556  - 0xf55f   (old MathType)
+    - SPELL: "translate('.', '', '0123456789')"
+ - "𝟶-𝟿":    # 0x1d7f6 - 0x1d7ff  
+    - SPELL: "translate('.', '𝟶𝟷𝟸𝟹𝟺𝟻𝟼𝟽𝟾𝟿', '0123456789')"
+ - "\uE410": [t: "delvis enkeltbinding"]                          # 0xe410
+ - "\uE411": [t: "delvis dobbeltbinding"]                          # 0xe411
+ - "\uE412": [t: "delvis tripelbinding"]                          # 0xe412

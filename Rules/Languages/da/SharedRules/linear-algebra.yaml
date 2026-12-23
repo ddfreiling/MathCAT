@@ -1,0 +1,22 @@
+---
+- name: scalar-determinant    # audit-ignore
+  tag: determinant
+  match: "count(*)=1 and not(*[1][self::m:mtr])"
+  replace:
+  - t: "determinanten"      # phrase(the 'determinant' of a matrix)
+  # NORWEGIAN: Removed test for Verbosity
+  - t: "til"      # phrase(systems 'of' linear equations)
+  - x: "*[1]"
+  - test:
+      if: "not(IsNode(*[1], 'simple'))"
+      then: [t: "slut determinant"]      # phrase('end determinant' of a matrix)
+
+- name: subscripted-norm    # audit-ignore
+  tag: subscripted-norm
+  match: "count(*)=2"
+  replace:
+  - x: "*[2]"
+  - t: "normen"      # phrase(the 'norm' can be a measure of distance)
+  # NORWEGIAN: Removed test for Verbosity
+  - t: "til"      # phrase(systems 'of' linear equations)
+  - x: "*[1]"

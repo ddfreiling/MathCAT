@@ -14,6 +14,7 @@ mod Languages {
     mod sv;
     mod pt;
     mod nb;
+    mod da;
     mod de;
     mod fa;
     mod fr;
