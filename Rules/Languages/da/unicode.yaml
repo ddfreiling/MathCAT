@@ -657,7 +657,12 @@
  - "∴": [t: "derfor"]                               #  0x2234    (en: 'therefore')
  - "∵": [t: "fordi"]                         #  0x2235    (en: 'because')
  - "∼":                                   #  0x223c (en: 'varies with')  # audit-ignore
-     - t: "svarer til"   # DANISH: neutral. The sign also means "er fordelt som" (statistics) and "er ensvinklet med" (geometry)
+     # DANISH: "X følger N af ..." before a probability distribution. "svarer til" is neutral for the other uses.
+     - test:
+        if: "following-sibling::*[1][self::m:mrow and *[2][.='\u2061' or .='\u2062'] and *[3][starts-with(normalize-space(.), '(')]]/*[1][.='N' or .='𝒩' or .='b' or .='B' or .='Bin' or .='bin' or .='U' or .='Exp' or .='Po' or .='Pois' or .='LN' or .='t' or .='F' or .='χ2'] and
+             not(contains(preceding-sibling::*[1], '('))"
+        then: [t: "følger"]
+        else: [t: "svarer til"]
  - "≃":                                             #  0x2243
      - test: 
         if: "$Verbosity!='Terse'"

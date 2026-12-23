@@ -573,6 +573,8 @@ fn verbosity_and_context() -> Result<()> {
         ("Verbose", "<mo>{</mo><mi>x</mi><mo>|</mo><mi>x</mi><mo>&gt;</mo><mn>5</mn><mo>}</mo>", "mængden af alle x for hvilke det gælder, at x er større end 5"),
         ("Medium", "<msub><mi>x</mi><mi>i</mi></msub>", "x, nedre i"),
         ("Verbose", "<msub><mi>x</mi><mi>i</mi></msub>", "x, nedre i"),
+        ("Medium", "<mi>X</mi><mo>∼</mo><mi>N</mi><mo>(</mo><mi>μ</mi><mo>,</mo><mi>σ</mi><mo>)</mo>", "stort x følger; stort n af; startparentes; my komma, sigma; slutparentes"),
+        ("Medium", "<mi>f</mi><mo>(</mo><mi>x</mi><mo>)</mo><mo>∼</mo><mi>g</mi><mo>(</mo><mi>x</mi><mo>)</mo>", "f af x svarer til g af x"),
         ("Medium", "<mo>∃</mo><mi>y</mi><mo>∀</mo><mi>x</mi>", "der eksisterer, y for alle x"),
     ];
     for (verbosity, mathml, speech) in cases {
