@@ -559,7 +559,10 @@
           if: "$ClearSpeak_Sets != 'woAll'"
           then: [t: "alle"]      # phrase(the set of 'all' integers)
       - x: "*[1]/*[1]"
-      - t: "hvor"      # phrase(the set S 'such that' x is less than y)
+      - test:
+          if: "$Verbosity='Verbose'"
+          then: [t: "for hvilke det gælder, at"]
+          else: [t: "hvor"]
       - x: "*[1]/*[3]"
       else:
       - test:

@@ -16,7 +16,7 @@
       replace: [t: "og"]
   - pause: short
 
-# DANISH: "grænseværdien af f af x når x går mod 0". The function comes before the limit.
+# DANISH: "grænseværdien af f af x for x gående mod 0". The function comes before the limit.
 - name: danish-limit
   tag: mrow
   match: "count(*)=3 and *[1][self::m:limit][count(*)=1] and *[2][.='\u2061']"
@@ -24,7 +24,7 @@
   - t: "grænseværdien af"
   - x: "*[3]"
   - pause: short
-  - t: "når"
+  - t: "for"
   - x: "*[1]/*[1]"
   - pause: short
 

@@ -80,7 +80,7 @@ fn formula_09() -> Result<()> {
 fn formula_10() -> Result<()> {
     let expr = r#"<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mi>f</mi><mi>&#x02032;</mi></msup><mo stretchy="false">&#x00028;</mo><mi>x</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mn>2</mn><mi>x</mi></mrow></math>"#;
     // AI-generated -- needs review by a native Danish speaker.
-    return test("da", "ClearSpeak", expr, "f mærke, af x, er lig med 2 x");
+    return test("da", "ClearSpeak", expr, "f mærke, x, er lig med 2 x");
 }
 
 /// Purpose: \frac{dy}{dx} = 3
@@ -104,7 +104,7 @@ fn formula_12() -> Result<()> {
 fn formula_13() -> Result<()> {
     let expr = r#"<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mo>lim</mo><mrow><mi>x</mi><mo>&#x02192;</mo><mn>0</mn></mrow></msub><mfrac><mrow><mi>sin</mi><mi>x</mi></mrow><mrow><mi>x</mi></mrow></mfrac><mo>&#x0003D;</mo><mn>1</mn></mrow></math>"#;
     // AI-generated -- needs review by a native Danish speaker.
-    return test("da", "ClearSpeak", expr, "grænseværdien af sinus x divideret med x; når x går mod 0; er lig med 1");
+    return test("da", "ClearSpeak", expr, "grænseværdien af sinus x divideret med x; for x gående mod 0; er lig med 1");
 }
 
 /// Purpose: \sum_{i=1}^{n} i
@@ -520,7 +520,7 @@ fn formula_64() -> Result<()> {
 fn reviewed_wording() -> Result<()> {
     let cases = [
         ("<msubsup><mi>x</mi><mn>1</mn><mn>2</mn></msubsup><mo>-</mo><msubsup><mi>x</mi><mn>2</mn><mn>2</mn></msubsup>", "x 1, i anden minus x 2, i anden"),
-        ("<msub><mi>x</mi><mi>i</mi></msub>", "x, sænket i"),
+        ("<msub><mi>x</mi><mi>i</mi></msub>", "x, nedre i"),
         ("<msup><mi>x</mi><mn>25</mn></msup>", "x opløftet til 25"),
         ("<msup><mi>x</mi><mrow><mo>-</mo><mn>3</mn></mrow></msup>", "x opløftet til minus 3"),
         ("<mi>A</mi><mo>∪</mo><mi>B</mi><mo>∪</mo><mi>C</mi>", "foreningsmængden af stort a og stort b og stort c"),
@@ -528,7 +528,7 @@ fn reviewed_wording() -> Result<()> {
         ("<mover><mi>a</mi><mo>→</mo></mover><mo>×</mo><mover><mi>b</mi><mo>→</mo></mover>", "vektor a, kryds vektor b"),
         ("<mn>5</mn><mo>&#x2062;</mo><msup><mi mathvariant=\"normal\">m</mi><mn>3</mn></msup>", "5 kubik meter"),
         ("<mn>9</mn><mo>&#x2062;</mo><mfrac><mi mathvariant=\"normal\">m</mi><msup><mi mathvariant=\"normal\">s</mi><mn>2</mn></msup></mfrac>", "9 meter per sekund i anden"),
-        ("<munder><mo>lim</mo><mrow><mi>n</mi><mo>→</mo><mi>∞</mi></mrow></munder><msub><mi>a</mi><mi>n</mi></msub>", "grænseværdien af a, sænket n; når n går mod uendelig"),
+        ("<munder><mo>lim</mo><mrow><mi>n</mi><mo>→</mo><mi>∞</mi></mrow></munder><msub><mi>a</mi><mi>n</mi></msub>", "grænseværdien af a, nedre n; for n gående mod uendelig"),
         ("<mi>x</mi><mo>∼</mo><mi>y</mi>", "x svarer til y"),
         ("<mi>ln</mi><mo>(</mo><mi>x</mi><mo>+</mo><mn>1</mn><mo>)</mo>", "l n af; startparentes; x plus 1; slutparentes"),
     ];
@@ -546,19 +546,19 @@ fn reviewed_wording() -> Result<()> {
 fn verbosity_and_context() -> Result<()> {
     let cases = [
         ("Medium", "<msub><mi>x</mi><mn>1</mn></msub>", "x 1"),
-        ("Verbose", "<msub><mi>x</mi><mn>1</mn></msub>", "x, sænket 1"),
-        ("Verbose", "<msubsup><mi>x</mi><mn>1</mn><mn>2</mn></msubsup>", "x, sænket 1, i anden"),
+        ("Verbose", "<msub><mi>x</mi><mn>1</mn></msub>", "x, nedre 1"),
+        ("Verbose", "<msubsup><mi>x</mi><mn>1</mn><mn>2</mn></msubsup>", "x, nedre 1, i anden"),
         ("Medium", "<msub><mi mathvariant=\"normal\">H</mi><mn>2</mn></msub><mi mathvariant=\"normal\">O</mi>", "stort h, 2 stort o"),
-        ("Verbose", "<msub><mi mathvariant=\"normal\">H</mi><mn>2</mn></msub><mi mathvariant=\"normal\">O</mi>", "stort h, sænket 2, stort o"),
+        ("Verbose", "<msub><mi mathvariant=\"normal\">H</mi><mn>2</mn></msub><mi mathvariant=\"normal\">O</mi>", "stort h, nedre 2, stort o"),
         ("Medium", "<mi mathvariant=\"normal\">S</mi><msubsup><mi mathvariant=\"normal\">O</mi><mn>4</mn><mrow><mn>2</mn><mo>-</mo></mrow></msubsup>", "stort s; stort o, 4, opløftet til 2 minus"),
-        ("Verbose", "<mi mathvariant=\"normal\">S</mi><msubsup><mi mathvariant=\"normal\">O</mi><mn>4</mn><mrow><mn>2</mn><mo>-</mo></mrow></msubsup>", "stort s; stort o; sænket 4, opløftet til 2 minus, slut eksponent"),
+        ("Verbose", "<mi mathvariant=\"normal\">S</mi><msubsup><mi mathvariant=\"normal\">O</mi><mn>4</mn><mrow><mn>2</mn><mo>-</mo></mrow></msubsup>", "stort s; stort o; nedre 4, opløftet til 2 minus, slut eksponent"),
         ("Medium", "<mover><mrow><mi>A</mi><mi>B</mi></mrow><mo>→</mo></mover>", "vektor store a b"),
         ("Verbose", "<mover><mrow><mi>A</mi><mi>B</mi></mrow><mo>→</mo></mover>", "vektoren fra stort a til stort b"),
         ("Medium", "<mo>∀</mo><mi>x</mi><mo>∈</mo><mi>ℝ</mi><mo>∃</mo><mi>y</mi><mo>∈</mo><mi>ℝ</mi><mo>:</mo><mi>x</mi><mo>&lt;</mo><mi>y</mi>", "for alle; x i, de reelle tal, eksisterer der, y i de reelle tal; kolon x er mindre end y"),
         ("Medium", "<mover><mi>a</mi><mo>→</mo></mover><mo>⋅</mo><mover><mi>b</mi><mo>→</mo></mover>", "vektor a, prik vektor b"),
-        ("Verbose", "<mover><mi>a</mi><mo>→</mo></mover><mo>⋅</mo><mover><mi>b</mi><mo>→</mo></mover>", "vektor a, prikprodukt vektor b"),
+        ("Verbose", "<mover><mi>a</mi><mo>→</mo></mover><mo>⋅</mo><mover><mi>b</mi><mo>→</mo></mover>", "vektor a, prikket med vektor b"),
         ("Medium", "<mover><mi>a</mi><mo>→</mo></mover><mo>×</mo><mover><mi>b</mi><mo>→</mo></mover>", "vektor a, kryds vektor b"),
-        ("Verbose", "<mover><mi>a</mi><mo>→</mo></mover><mo>×</mo><mover><mi>b</mi><mo>→</mo></mover>", "vektor a, krydsprodukt vektor b"),
+        ("Verbose", "<mover><mi>a</mi><mo>→</mo></mover><mo>×</mo><mover><mi>b</mi><mo>→</mo></mover>", "vektor a, krydset med vektor b"),
         ("Medium", "<mi>ln</mi><mi>x</mi>", "l n af x"),
         ("Verbose", "<mi>ln</mi><mi>x</mi>", "den naturlige logaritme, til x"),
         ("Medium", "<mi>log</mi><mi>x</mi>", "log af x"),
@@ -567,6 +567,12 @@ fn verbosity_and_context() -> Result<()> {
         ("Verbose", "<mi>ln</mi><mo>(</mo><mi>x</mi><mo>+</mo><mn>1</mn><mo>)</mo>", "den naturlige logaritme, til; startparentes; x plus 1; slutparentes"),
         ("Medium", "<msub><mi>log</mi><mn>2</mn></msub><mi>x</mi>", "logaritmen med grundtal 2; til x"),
         ("Verbose", "<msub><mi>log</mi><mn>2</mn></msub><mi>x</mi>", "logaritmen med grundtal 2; til x"),
+        ("Medium", "<msup><mi>f</mi><mo>′</mo></msup><mo>(</mo><msub><mi>x</mi><mn>0</mn></msub><mo>)</mo>", "f mærke; startparentes; x 0; slutparentes"),
+        ("Verbose", "<msup><mi>f</mi><mo>′</mo></msup><mo>(</mo><msub><mi>x</mi><mn>0</mn></msub><mo>)</mo>", "f mærke, af; startparentes; x, nedre 0; slutparentes"),
+        ("Medium", "<mo>{</mo><mi>x</mi><mo>|</mo><mi>x</mi><mo>&gt;</mo><mn>5</mn><mo>}</mo>", "mængden af alle x hvor x er større end 5"),
+        ("Verbose", "<mo>{</mo><mi>x</mi><mo>|</mo><mi>x</mi><mo>&gt;</mo><mn>5</mn><mo>}</mo>", "mængden af alle x for hvilke det gælder, at x er større end 5"),
+        ("Medium", "<msub><mi>x</mi><mi>i</mi></msub>", "x, nedre i"),
+        ("Verbose", "<msub><mi>x</mi><mi>i</mi></msub>", "x, nedre i"),
         ("Medium", "<mo>∃</mo><mi>y</mi><mo>∀</mo><mi>x</mi>", "der eksisterer, y for alle x"),
     ];
     for (verbosity, mathml, speech) in cases {
