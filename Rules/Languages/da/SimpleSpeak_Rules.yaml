@@ -67,6 +67,7 @@
       else: [pause: short, t: "slut rod", pause: short]      # phrase(start the fifth root of x 'end of root')
 
 # Calculus rules come first: the Leibniz derivative rules match fractions and must be tried before the fraction rules below.
+- include: "SharedRules/danish.yaml"
 - include: "SharedRules/calculus.yaml"
 
 # Fraction rules
@@ -136,7 +137,7 @@
   - "not(ancestor::*[name() != 'mrow'][1]/self::m:fraction)" # FIX: can't test for mrow -- what should be used???
   replace:
   - x: "*[1]"
-  - t: "over"      # phrase(the fraction 3 'over' 4)
+  - t: "divideret med"      # phrase(the fraction 3 'over' 4)
   - x: "*[2]"
   - pause: short
 
@@ -150,7 +151,7 @@
   - test:
       if: "not(IsNode(*[1],'leaf'))"
       then: [pause: short]
-  - t: "over"      # phrase(the fraction 3 'over' 4)
+  - t: "divideret med"      # phrase(the fraction 3 'over' 4)
   - test:
       if: "not(IsNode(*[2],'leaf'))"
       then: [pause: short]
@@ -189,9 +190,11 @@
   - "following-sibling::*[1][self::m:mo][.='⁡']" #invisible function apply
   replace:
   - x: "*[1]"
-  - t: "opløftet til"
   - bookmark: "*[2]/@id"
-  - x: "*[2]"
+  - test:
+      if: "*[2][self::m:mn][not(contains(., $DecimalSeparators))] and *[2] >= 1 and *[2] < 20"  # DANISH: "x i fjerde". From 21 on MathCAT builds the ordinal wrong ("tyve femte")
+      then: [t: "i", x: "ToOrdinal(*[2])"]
+      else: [t: "opløftet til", x: "*[2]"]
   - pause: short
 
 # non-function rules for power
@@ -211,8 +214,11 @@
   match: "*[2][self::m:mn][not(contains(., $DecimalSeparators))]" # NORWEGIAN: Changed decimal point to $DecimalSeparators
   replace:
   - x: "*[1]"
-  - t: "opløftet til"
-  - x: "*[2]"
+  - bookmark: "*[2]/@id"
+  - test:
+      if: "*[2] >= 1 and *[2] < 20"  # DANISH: "x i fjerde". From 21 on MathCAT builds the ordinal wrong ("tyve femte")
+      then: [t: "i", x: "ToOrdinal(*[2])"]
+      else: [t: "opløftet til", x: "*[2]"]
   - pause: short
 
 - name: simple-negative-integer   # audit-ignore

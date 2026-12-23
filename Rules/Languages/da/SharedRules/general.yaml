@@ -585,9 +585,7 @@
       - else_if: ".='lg'"
         then: [SPELL: "'lg'"]      # phrase(the 'lg' of x)
       # SWEDISH/NORWEGIAN: We have added the term "lg" for the logarithm with base 10. Also added a verbosity test for long and short form.
-      - else_if: "$Verbosity!='Verbose'"
-        then: [SPELL: "'ln'"]
-        else: [t: "den naturlige logaritme"]      # phrase(the 'natural log' function is used in mathematics)
+      - else: [t: "den naturlige logaritme"]      # phrase(the 'natural log' function is used in mathematics)
       else:
       - test:
         - if: ".='log'"
@@ -600,9 +598,7 @@
           - if: "$Verbosity!='Verbose'"
             then: [SPELL: "'lg'"]      # phrase(the 'lg' of x)
             else: [t: "titalslogaritmen"]
-        - else_if: "$Verbosity!='Verbose'"
-          then: [SPELL: "'ln'"]
-          else: [t: "den naturlige logaritme"]      # phrase(the 'natural log' function is used in mathematics)
+        - else: [t: "den naturlige logaritme"]      # phrase(the 'natural log' function is used in mathematics)
 
 
 # NORWEGIAN: Changed from Swedish to English version.
@@ -923,13 +919,7 @@
   tag: [chemical-formula]
   match: "*[1][.='msub']"
   replace:
-  - x: "*[2]"
-  - test:
-      if: "$Verbosity='Verbose'"
-      then: [t: "nedre indeks"]      # phrase(H 'subscript' 2)
-      else_test:
-        if: "$Verbosity='Medium'"
-        then: [t: "sænket"]      # phrase(H 'sub' 2)
+  - x: "*[2]"      # DANISH: "H 2 O", as for "x 1"
   - x: "*[3]"
   - test: 
       if: "$Verbosity='Terse'"

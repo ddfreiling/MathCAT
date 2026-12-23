@@ -1,0 +1,42 @@
+---
+# Word order that is special to Danish. Included before the other rules, so these are tried first.
+
+# DANISH: "foreningsmængden af A og B", not "A union B"
+- name: danish-union-intersection
+  tag: mrow
+  match: "count(*)>=3 and *[2][self::m:mo][.='∪' or .='∩'] and count(*[self::m:mo][.=../*[2]])*2+1 = count(*) and
+          not(ancestor-or-self::*[contains(@data-intent-property, ':literal:')])"
+  replace:
+  - test:
+      if: "*[2][.='∪']"
+      then: [t: "foreningsmængden af"]
+      else: [t: "fællesmængden af"]
+  - insert:
+      nodes: "*[position() mod 2 = 1]"
+      replace: [t: "og"]
+  - pause: short
+
+# DANISH: "grænseværdien af f af x når x går mod 0". The function comes before the limit.
+- name: danish-limit
+  tag: mrow
+  match: "count(*)=3 and *[1][self::m:limit][count(*)=1] and *[2][.='\u2061']"
+  replace:
+  - t: "grænseværdien af"
+  - x: "*[3]"
+  - pause: short
+  - t: "når"
+  - x: "*[1]/*[1]"
+  - pause: short
+
+# DANISH: "5 kvadratcentimeter". "5 centimeter i anden" can be heard as the square of 5 cm.
+- name: danish-area-volume-unit
+  tag: power
+  match: "*[1][self::m:unit][.='m' or .='mm' or .='cm' or .='dm' or .='hm' or .='km' or .='µm' or .='μm' or .='nm'] and
+          *[2][self::m:mn][.='2' or .='3']"
+  replace:
+  - bookmark: "*[2]/@id"
+  - test:
+      if: "*[2][.='2']"
+      then: [ot: "kvadrat"]
+      else: [ot: "kubik"]
+  - x: "*[1]"

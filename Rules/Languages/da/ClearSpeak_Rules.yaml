@@ -114,6 +114,7 @@
   - x: "*[1]"
 
 # Calculus rules come first: the Leibniz derivative rules match fractions and must be tried before the fraction rules below.
+- include: "SharedRules/danish.yaml"
 - include: "SharedRules/calculus.yaml"
 
 # Fraction rules
@@ -192,7 +193,7 @@
           then: [t: "brøken"] # phrase(the 'fraction' with 3 over 4)
           else: [t: "brøk"]     
   - x: "*[1]"
-  - t: "over"      # phrase(the fraction 3 'over' 4)
+  - t: "divideret med"      # phrase(the fraction 3 'over' 4)
   - x: "*[2]"
   - test:
       # very ugly!!! -- replicate nested ordinal fraction as they are an exception
@@ -224,7 +225,7 @@
   replace:
   - pause: short
   - x: "*[1]"
-  - t: "over"      # phrase(the fraction 3 'over' 4)
+  - t: "divideret med"      # phrase(the fraction 3 'over' 4)
   - x: "*[2]"
   - test:
       if: "$ClearSpeak_Fractions='EndFrac' or $ClearSpeak_Fractions='OverEndFrac'"
@@ -291,9 +292,11 @@
   - "following-sibling::*[1][self::m:mo][.='⁡']" #invisible function apply
   replace:
   - x: "*[1]"
-  - t: "opløftet til"
   - bookmark: "*[2]/@id"
-  - x: "*[2]"
+  - test:
+      if: "*[2][self::m:mn][not(contains(., $DecimalSeparators))] and *[2] >= 1 and *[2] < 20"  # DANISH: "x i fjerde". From 21 on MathCAT builds the ordinal wrong ("tyve femte")
+      then: [t: "i", x: "ToOrdinal(*[2])"]
+      else: [t: "opløftet til", x: "*[2]"]
   - pause: short
 
 - name: AfterPower-nested
@@ -340,9 +343,11 @@
   match: "*[2][self::m:mn][not(contains(., $DecimalSeparators))]"           # NORWEGIAN: Changed decimal point to $DecimalSeparators 
   replace:
   - x: "*[1]"
-  - t: "opløftet til"                 
   - bookmark: "*[2]/@id"
-  - x: "*[2]"
+  - test:
+      if: "*[2] >= 1 and *[2] < 20"  # DANISH: "x i fjerde". From 21 on MathCAT builds the ordinal wrong ("tyve femte")
+      then: [t: "i", x: "ToOrdinal(*[2])"]
+      else: [t: "opløftet til", x: "*[2]"]
   - pause: medium
 
 # Norwegian: Changed to longer pause at the end.
@@ -641,9 +646,7 @@
           then: [t: "log"]      # phrase(the 'log' of x)
         - else_if: ".='lg'"
           then: [SPELL: "'lg'"]      # phrase(the 'lg' of x)
-        - else_if: $ClearSpeak_Log = 'LnAsNaturalLog'
-          then: [t: "den naturlige logaritme"]      # phrase(the 'natural log' of the product of 2 numbers)
-          else: [SPELL: "'ln'"]
+        - else: [t: "den naturlige logaritme"]
       else:
       - test:
         - if: ".='log'"
@@ -658,9 +661,7 @@
             - if: "$Verbosity='Verbose'"
               then: [t: "titalslogaritmen"]
               else: [SPELL: "'lg'"]      # phrase(the 'lg' of x)
-        - else_if: $ClearSpeak_Log = 'LnAsNaturalLog' or $Verbosity='Verbose'
-          then: [t: "den naturlige logaritme"]      # phrase(the 'natural log' of x)
-          else: [SPELL: "'ln'"]
+        - else: [t: "den naturlige logaritme"]
 
 - name: ClearSpeak-multi-line  # audit-ignore
   tag: [piecewise, system-of-equations, lines] # these are ignored in favor of the ClearSpeak prefs

@@ -15,6 +15,7 @@
       - x: "*[1]"
       - x: "*[2]"
       
+# DANISH: an arrow over AB is a vector in Danish schools
 - name: geometry-ray    # audit-ignore
   tag: ray
   match: "count(*)=2"
@@ -22,12 +23,12 @@
   - test:
       if: "$Verbosity='Verbose'"
       then:
-      - t: "strålen fra"             # phrase('the ray from' A to B)
+      - t: "vektoren fra"             # phrase('the ray from' A to B)
       - x: "*[1]"
       - t: "til"                       # phrase(the ray from A 'to' B)
       - x: "*[2]"
       else:
-      - t: "stråle"                      # phrase(the 'ray'A  B)
+      - t: "vektor"                      # phrase(the 'ray'A  B)
       - x: "*[1]"
       - x: "*[2]"
 

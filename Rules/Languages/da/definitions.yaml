@@ -180,7 +180,7 @@
     "arc-hyperbolic-cotangent":!t "function=arcus cotangens hyperbolicus",
 
     "exponential":!t "function=eksponentialfunktionen",
-    "natural-logarithm": !t "function=l n| den naturlige logaritme",
+    "natural-logarithm": !t "function=den naturlige logaritme",
     "logarithm":!t "function=log | logaritmen", ##Check arity 2 
 
     ### Statistics and Probability
@@ -287,13 +287,13 @@
     "congruent": !t "infix=kongruent med",
     "cartesian-product": !t "infix=kartesisk produkt",
     "composed-with": !t "infix=sammensat med",
-    "cross-product": !t "infix=kryds| krydsprodukt",
+    "cross-product": !t "infix=kryds",
     "defined-as": !t "infix=defineret som",
     "divided-by": !t "infix=divideret med",
     "divides": !t "infix=går op i",
     "does-not-belong-to": !t "infix=tilhører ikke",
     "does-not-divide": !t "infix=går ikke op i",
-    "dot-product": !t "infix=prik | skalarprodukt",
+    "dot-product": !t "infix=prik",
     "downwards-diagonal-ellipsis": !t "infix=nedadgående diagonale prikker",
     "direct-product": !t "infix=direkte produkt",
     "element-of": !t "infix=element i",
@@ -511,21 +511,21 @@
     "Row:equation": !t "ligning {1}",                            # a row of a system of equations
     "Row:line": !t "række {1}",                                    # a row of lines (e.g., a derivation)
     "Row:case": !t "tilfælde {1}",                               # a row of cases (a piecewise function)
-    "Column": !t "kolonne {1}",                              # {1} is a number
+    "Column": !t "søjle {1}",                              # {1} is a number
     "NotInTable": !t "ikke i tabel",
     "NoNextRow": !t "ingen flere rækker",
     "NoPreviousRow": !t "ingen foregående rækker",
-    "NoNextColumn": !t "ingen flere kolonner",
-    "NoPreviousColumn": !t "ingen foregående kolonner",
+    "NoNextColumn": !t "ingen flere søjler",
+    "NoPreviousColumn": !t "ingen foregående søjler",
     "MoveToNextRow": !t "gå til næste række",
     "MoveToPreviousRow": !t "gå til forrige række",
-    "MoveToNextColumn": !t "gå til næste kolonne",
-    "MoveToPreviousColumn": !t "gå til forrige kolonne",
+    "MoveToNextColumn": !t "gå til næste søjle",
+    "MoveToPreviousColumn": !t "gå til forrige søjle",
 
     # ------ Elementary math: for PlaceColumn and ...InColumn, the column is a word from ColumnsPlace (e.g., 'tens') -------
     "PlaceColumn": !t "{1}",                                 # phrase(the tens 'column')
     "InPlaceColumn": !t "på {1}",                            # {1} is a word from ColumnsPlace (e.g., after a number)
-    "InColumnNumber": !t "i kolonne {1}",                    # {1} is a number (when the columns aren't place values)
+    "InColumnNumber": !t "i søjle {1}",                    # {1} is a number (when the columns aren't place values)
     "DigitInColumn": !t "{1} på {2}",                        # {1} is the digit (or digits), {2} is the column
     "CrossedOutDigitInColumn": !t "overstreget {1} på {2}",  # a digit that is crossed out (by the carry above it)
     "CrossedOutDigit": !t "overstreget {1}",
@@ -536,17 +536,17 @@
     "CrossoutInColumn": !t "overstregning på {1}",            # the digit is crossed out, but there is no carry
     "NoCrossoutOrCarryInColumn": !t "ingen overstregning eller tal i mente på {1}",
     # ... if there is no name for the column
-    "DigitInColumnNumber": !t "{1} i kolonne {2}",           # {1} is the digit (or digits), {2} is a number
-    "CrossedOutDigitInColumnNumber": !t "overstreget {1} i kolonne {2}",
-    "CarryInColumnNumber": !t "{1} i mente i kolonne {2}",
-    "CrossoutCarryInColumnNumber": !t "overstregning {1} i mente i kolonne {2}",
+    "DigitInColumnNumber": !t "{1} i søjle {2}",           # {1} is the digit (or digits), {2} is a number
+    "CrossedOutDigitInColumnNumber": !t "overstreget {1} i søjle {2}",
+    "CarryInColumnNumber": !t "{1} i mente i søjle {2}",
+    "CrossoutCarryInColumnNumber": !t "overstregning {1} i mente i søjle {2}",
     "Carry": !t "{1} i mente ",                                 # {1} is what is carried
     "CrossoutCarry": !t "overstregning og {1} i mente",
-    "NothingInColumnNumber": !t "intet i kolonne {1}",   # {1} is a number
+    "NothingInColumnNumber": !t "intet i søjle {1}",   # {1} is a number
     "Nothing": !t "intet",                               # there is nothing in the current row
-    "NoCarryInColumnNumber": !t "intet i mente i kolonne {1}",
-    "CrossoutInColumnNumber": !t "overstregning i kolonne {1}",
-    "NoCrossoutOrCarryInColumnNumber": !t "ingen overstregning eller tal i mente i kolonne {1}",
+    "NoCarryInColumnNumber": !t "intet i mente i søjle {1}",
+    "CrossoutInColumnNumber": !t "overstregning i søjle {1}",
+    "NoCrossoutOrCarryInColumnNumber": !t "ingen overstregning eller tal i mente i søjle {1}",
     "EqualsLine": !t "er lig med",                               # the line above the answer
     # ... the parts of a long division are named instead of numbered
     "Divisor": !t "divisor",                                 # phrase(zoomed in to the 'divisor' of a long division problem)
@@ -1075,14 +1075,14 @@
     #]
 
 - BrailleMessages: {
-    "LongDivisionNotSupported": !t "Opstillet division fundet, men understøttes ikke",
+    "LongDivisionNotSupported": !t "Divisionsstykke fundet, men understøttes ikke",
     "ElementaryMathNotSupported": !t "Elementær matematik fundet, men understøttes ikke",
   }
 
 # Elementary math column names (always plural in speech)
 - ColumnsPlace: {
-    "operator": !t "operatorkolonnen",                       # the column with the operator ('+', '-', ...) of a row of elementary math
-    "separator": !t "skilletegnskolonnen",                    # the column with a block separator in a number, such as the comma in 2,327
+    "operator": !t "operatorsøjlen",                       # the column with the operator ('+', '-', ...) of a row of elementary math
+    "separator": !t "skilletegnssøjlen",                    # the column with a block separator in a number, such as the comma in 2,327
     "0": !t "enernes plads",
     "1": !t "tiernes plads",
     "2": !t "hundredernes plads",

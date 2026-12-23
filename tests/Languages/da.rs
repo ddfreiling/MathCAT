@@ -1,4 +1,4 @@
-//! First Danish draft: 0 of these have been reviewed. Expected texts are what the rules say today, not approved Danish.
+//! Danish draft. One reader has answered questions about the wording; the exact texts here are not approved one by one.
 //! Formulas 1-48 are LaTeX converted with latex2mathml; the rest are hand-written MathML.
 use crate::common::*;
 use anyhow::Result;
@@ -72,7 +72,7 @@ fn formula_08() -> Result<()> {
 fn formula_09() -> Result<()> {
     let expr = r#"<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>f</mi><mo stretchy="false">&#x00028;</mo><mi>x</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mi>sin</mi><mo stretchy="false">&#x00028;</mo><mi>x</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0002B;</mo><mi>ln</mi><mi>x</mi></mrow></math>"#;
     // AI-generated -- needs review by a native Danish speaker.
-    return test("da", "ClearSpeak", expr, "f af x er lig med, sinus af x plus l n af x");
+    return test("da", "ClearSpeak", expr, "f af x er lig med, sinus af x plus den naturlige logaritme af x");
 }
 
 /// Purpose: f'(x) = 2x
@@ -104,7 +104,7 @@ fn formula_12() -> Result<()> {
 fn formula_13() -> Result<()> {
     let expr = r#"<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mo>lim</mo><mrow><mi>x</mi><mo>&#x02192;</mo><mn>0</mn></mrow></msub><mfrac><mrow><mi>sin</mi><mi>x</mi></mrow><mrow><mi>x</mi></mrow></mfrac><mo>&#x0003D;</mo><mn>1</mn></mrow></math>"#;
     // AI-generated -- needs review by a native Danish speaker.
-    return test("da", "ClearSpeak", expr, "grænseværdien når x går mod 0, af sinus x over x; er lig med 1");
+    return test("da", "ClearSpeak", expr, "grænseværdien af sinus x divideret med x; når x går mod 0; er lig med 1");
 }
 
 /// Purpose: \sum_{i=1}^{n} i
@@ -144,7 +144,7 @@ fn formula_17() -> Result<()> {
 fn formula_18() -> Result<()> {
     let expr = r#"<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mover><mrow><mi>a</mi></mrow><mo stretchy="true">&#x02192;</mo></mover><mo>&#x000B7;</mo><mover><mrow><mi>b</mi></mrow><mo stretchy="true">&#x02192;</mo></mover></mrow></math>"#;
     // AI-generated -- needs review by a native Danish speaker.
-    return test("da", "ClearSpeak", expr, "vektor a, skalarprodukt vektor b");
+    return test("da", "ClearSpeak", expr, "vektor a, prik vektor b");
 }
 
 /// Purpose: \overrightarrow{AB}
@@ -152,7 +152,7 @@ fn formula_18() -> Result<()> {
 fn formula_19() -> Result<()> {
     let expr = r#"<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mover><mrow><mi>A</mi><mi>B</mi></mrow><mo>&#x02192;</mo></mover></mrow></math>"#;
     // AI-generated -- needs review by a native Danish speaker.
-    return test("da", "ClearSpeak", expr, "stråle stort a stort b");
+    return test("da", "ClearSpeak", expr, "vektor stort a stort b");
 }
 
 /// Purpose: \begin{pmatrix} 1 \\ 2 \end{pmatrix}
@@ -184,7 +184,7 @@ fn formula_22() -> Result<()> {
 fn formula_23() -> Result<()> {
     let expr = r#"<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>A</mi><mo>&#x0222A;</mo><mi>B</mi><mo>&#x02286;</mo><mi>&#x0211D;</mi></mrow></math>"#;
     // AI-generated -- needs review by a native Danish speaker.
-    return test("da", "ClearSpeak", expr, "stort a forenet med stort b; er en delmængde af, de reelle tal");
+    return test("da", "ClearSpeak", expr, "foreningsmængden af stort a og stort b; er en delmængde af, de reelle tal");
 }
 
 /// Purpose: \mathrm{H_2O}
@@ -192,7 +192,7 @@ fn formula_23() -> Result<()> {
 fn formula_24() -> Result<()> {
     let expr = r#"<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mrow><msub><mi mathvariant="normal">H</mi><mn>2</mn></msub><mi mathvariant="normal">O</mi></mrow></mrow></math>"#;
     // AI-generated -- needs review by a native Danish speaker.
-    return test("da", "ClearSpeak", expr, "stort h, sænket 2, stort o");
+    return test("da", "ClearSpeak", expr, "stort h, 2 stort o");
 }
 
 /// Purpose: \hat{y} = a + bx
@@ -320,7 +320,7 @@ fn formula_39() -> Result<()> {
 fn formula_40() -> Result<()> {
     let expr = r#"<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mtable><mtr><mtd><mn>1</mn></mtd><mtd><mn>2</mn></mtd></mtr><mtr><mtd><mn>3</mn></mtd><mtd><mn>4</mn></mtd></mtr></mtable></mrow></math>"#;
     // AI-generated -- needs review by a native Danish speaker.
-    return test("da", "ClearSpeak", expr, "tabel med 2 rækker og 2 kolonner; række 1; kolonne 1; 1, kolonne 2; 2; række 2; kolonne 1; 3, kolonne 2; 4");
+    return test("da", "ClearSpeak", expr, "tabel med 2 rækker og 2 søjler; række 1; søjle 1; 1, søjle 2; 2; række 2; søjle 1; 3, søjle 2; 4");
 }
 
 /// Purpose: \begin{cases} x & x>0 \\ -x & x<0 \end{cases}
@@ -400,7 +400,7 @@ fn formula_49() -> Result<()> {
 fn formula_50() -> Result<()> {
     let expr = r#"<math xmlns="http://www.w3.org/1998/Math/MathML"><mn>5</mn><mo>&#x2062;</mo><msup><mi mathvariant="normal">cm</mi><mn>2</mn></msup></math>"#;
     // AI-generated -- needs review by a native Danish speaker.
-    return test("da", "ClearSpeak", expr, "5 centi-meter i anden");
+    return test("da", "ClearSpeak", expr, "5 kvadrat centi-meter");
 }
 
 /// Purpose: km/t
@@ -480,7 +480,7 @@ fn formula_59() -> Result<()> {
 fn formula_60() -> Result<()> {
     let expr = r#"<math xmlns="http://www.w3.org/1998/Math/MathML"><msup><mi>x</mi><mn>4</mn></msup></math>"#;
     // AI-generated -- needs review by a native Danish speaker.
-    return test("da", "ClearSpeak", expr, "x opløftet til 4");
+    return test("da", "ClearSpeak", expr, "x i fjerde");
 }
 
 /// Purpose: snit
@@ -488,7 +488,7 @@ fn formula_60() -> Result<()> {
 fn formula_61() -> Result<()> {
     let expr = r#"<math xmlns="http://www.w3.org/1998/Math/MathML"><mi>A</mi><mo>∩</mo><mi>B</mi></math>"#;
     // AI-generated -- needs review by a native Danish speaker.
-    return test("da", "ClearSpeak", expr, "stort a snit stort b");
+    return test("da", "ClearSpeak", expr, "fællesmængden af stort a og stort b");
 }
 
 /// Purpose: medfører
@@ -513,4 +513,30 @@ fn formula_64() -> Result<()> {
     let expr = r#"<math xmlns="http://www.w3.org/1998/Math/MathML"><mo>∀</mo><mi>x</mi><mo>∃</mo><mi>y</mi></math>"#;
     // AI-generated -- needs review by a native Danish speaker.
     return test("da", "ClearSpeak", expr, "for alle, x der eksisterer y");
+}
+
+/// The answers from the first review by a Danish reader with a university background in mathematics.
+#[test]
+fn reviewed_wording() -> Result<()> {
+    let cases = [
+        ("<msubsup><mi>x</mi><mn>1</mn><mn>2</mn></msubsup><mo>-</mo><msubsup><mi>x</mi><mn>2</mn><mn>2</mn></msubsup>", "x 1, i anden minus x 2, i anden"),
+        ("<msub><mi>x</mi><mi>i</mi></msub>", "x, sænket i"),
+        ("<msup><mi>x</mi><mn>25</mn></msup>", "x opløftet til 25"),
+        ("<msup><mi>x</mi><mrow><mo>-</mo><mn>3</mn></mrow></msup>", "x opløftet til minus 3"),
+        ("<mi>A</mi><mo>∪</mo><mi>B</mi><mo>∪</mo><mi>C</mi>", "foreningsmængden af stort a og stort b og stort c"),
+        ("<mo>(</mo><mi>A</mi><mo>∩</mo><mi>B</mi><mo>)</mo><mo>∪</mo><mi>C</mi>", "foreningsmængden af, startparentes; fællesmængden af stort a og stort b; slutparentes og stort c"),
+        ("<mover><mi>a</mi><mo>→</mo></mover><mo>×</mo><mover><mi>b</mi><mo>→</mo></mover>", "vektor a, kryds vektor b"),
+        ("<mn>5</mn><mo>&#x2062;</mo><msup><mi mathvariant=\"normal\">m</mi><mn>3</mn></msup>", "5 kubik meter"),
+        ("<mn>9</mn><mo>&#x2062;</mo><mfrac><mi mathvariant=\"normal\">m</mi><msup><mi mathvariant=\"normal\">s</mi><mn>2</mn></msup></mfrac>", "9 meter per sekund i anden"),
+        ("<munder><mo>lim</mo><mrow><mi>n</mi><mo>→</mo><mi>∞</mi></mrow></munder><msub><mi>a</mi><mi>n</mi></msub>", "grænseværdien af a, sænket n; når n går mod uendelig"),
+        ("<mi>x</mi><mo>∼</mo><mi>y</mi>", "x svarer til y"),
+        ("<mi>ln</mi><mo>(</mo><mi>x</mi><mo>+</mo><mn>1</mn><mo>)</mo>", "den naturlige logaritme af; startparentes; x plus 1; slutparentes"),
+    ];
+    for (mathml, speech) in cases {
+        let expr = format!("<math xmlns=\"http://www.w3.org/1998/Math/MathML\">{mathml}</math>");
+        for style in ["ClearSpeak", "SimpleSpeak"] {
+            test("da", style, &expr, speech)?;
+        }
+    }
+    return Ok(());
 }

@@ -155,7 +155,7 @@
   match: "count(*)=3"
   replace:
   - bookmark: "@id"
-  - t: "opstillet division"
+  - t: "divisionsstykke"
   - x: "*[3]"
   - t: "divideret med"
   - x: "*[1]"
@@ -164,7 +164,7 @@
       then: [t: "er lig med", x: "*[2]"]
   - pause: 100
   - bookmark: "@id"
-  - t: "slut på opstillet division"
+  - t: "slut på divisionsstykke"
   - pause: 200
 
 - name: mlongdiv-full
@@ -176,7 +176,7 @@
   - test:
       if: "count(*) <= 10"
       then:
-      - t: "opstillet division"
+      - t: "divisionsstykke"
       - pause: 100
   - x: "*[3]"
   - pause: 100
@@ -195,7 +195,7 @@
       replace: [x: "*[position()>3]"]
   - bookmark: "@id"
   - pause: 200
-  - t: "slut på opstillet division"
+  - t: "slut på divisionsstykke"
   - pause: 200
 
 - name: msgroup-normalized-away
