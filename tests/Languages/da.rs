@@ -152,7 +152,7 @@ fn formula_18() -> Result<()> {
 fn formula_19() -> Result<()> {
     let expr = r#"<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mover><mrow><mi>A</mi><mi>B</mi></mrow><mo>&#x02192;</mo></mover></mrow></math>"#;
     // AI-generated -- needs review by a native Danish speaker.
-    return test("da", "ClearSpeak", expr, "vektor stort a stort b");
+    return test("da", "ClearSpeak", expr, "vektor store a b");
 }
 
 /// Purpose: \begin{pmatrix} 1 \\ 2 \end{pmatrix}
@@ -512,7 +512,7 @@ fn formula_63() -> Result<()> {
 fn formula_64() -> Result<()> {
     let expr = r#"<math xmlns="http://www.w3.org/1998/Math/MathML"><mo>∀</mo><mi>x</mi><mo>∃</mo><mi>y</mi></math>"#;
     // AI-generated -- needs review by a native Danish speaker.
-    return test("da", "ClearSpeak", expr, "for alle, x der eksisterer y");
+    return test("da", "ClearSpeak", expr, "for alle, x eksisterer der y");
 }
 
 /// The answers from the first review by a Danish reader with a university background in mathematics.
@@ -537,6 +537,29 @@ fn reviewed_wording() -> Result<()> {
         for style in ["ClearSpeak", "SimpleSpeak"] {
             test("da", style, &expr, speech)?;
         }
+    }
+    return Ok(());
+}
+
+/// Wording that depends on the listener's Verbosity setting, or on what comes before.
+#[test]
+fn verbosity_and_context() -> Result<()> {
+    let cases = [
+        ("Medium", "<msub><mi>x</mi><mn>1</mn></msub>", "x 1"),
+        ("Verbose", "<msub><mi>x</mi><mn>1</mn></msub>", "x, sænket 1"),
+        ("Verbose", "<msubsup><mi>x</mi><mn>1</mn><mn>2</mn></msubsup>", "x, sænket 1, i anden"),
+        ("Medium", "<msub><mi mathvariant=\"normal\">H</mi><mn>2</mn></msub><mi mathvariant=\"normal\">O</mi>", "stort h, 2 stort o"),
+        ("Verbose", "<msub><mi mathvariant=\"normal\">H</mi><mn>2</mn></msub><mi mathvariant=\"normal\">O</mi>", "stort h, sænket 2, stort o"),
+        ("Medium", "<mi mathvariant=\"normal\">S</mi><msubsup><mi mathvariant=\"normal\">O</mi><mn>4</mn><mrow><mn>2</mn><mo>-</mo></mrow></msubsup>", "stort s; stort o, 4, opløftet til 2 minus"),
+        ("Verbose", "<mi mathvariant=\"normal\">S</mi><msubsup><mi mathvariant=\"normal\">O</mi><mn>4</mn><mrow><mn>2</mn><mo>-</mo></mrow></msubsup>", "stort s; stort o; sænket 4, opløftet til 2 minus, slut eksponent"),
+        ("Medium", "<mover><mrow><mi>A</mi><mi>B</mi></mrow><mo>→</mo></mover>", "vektor store a b"),
+        ("Verbose", "<mover><mrow><mi>A</mi><mi>B</mi></mrow><mo>→</mo></mover>", "vektoren fra stort a til stort b"),
+        ("Medium", "<mo>∀</mo><mi>x</mi><mo>∈</mo><mi>ℝ</mi><mo>∃</mo><mi>y</mi><mo>∈</mo><mi>ℝ</mi><mo>:</mo><mi>x</mi><mo>&lt;</mo><mi>y</mi>", "for alle; x i, de reelle tal, eksisterer der, y i de reelle tal; kolon x er mindre end y"),
+        ("Medium", "<mo>∃</mo><mi>y</mi><mo>∀</mo><mi>x</mi>", "der eksisterer, y for alle x"),
+    ];
+    for (verbosity, mathml, speech) in cases {
+        let expr = format!("<math xmlns=\"http://www.w3.org/1998/Math/MathML\">{mathml}</math>");
+        test_prefs("da", "ClearSpeak", vec![("Verbosity", verbosity)], &expr, speech)?;
     }
     return Ok(());
 }

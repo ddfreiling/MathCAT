@@ -605,7 +605,11 @@
  - "∀": [t: "for alle"]                             #  0x2200    (en: 'for all')
  - "∁":                                             #  0x2201   # audit-ignore
      - t: "komplementærmængden til"                              #     (en: 'complement of')
- - "∃": [t: "der eksisterer"]                        #  0x2203    (en: 'there exists')
+ - "∃":                                          #  0x2203    (en: 'there exists')
+     - test:
+        if: "preceding::*[.='∀']"      # DANISH: "for alle x eksisterer der y", but "der eksisterer y" alone
+        then: [t: "eksisterer der"]
+        else: [t: "der eksisterer"]
  - "∄": [t: "der eksisterer ikke"]                   #  0x2204    (en: 'there does not exist')
  - "∅": [t: "den tomme mængde"]                        #  0x2205    (en: 'empty set')
  - "∇": [t: "nabla"]                     # 0x2207 (en: 'gradient of', google: 'lutning av')

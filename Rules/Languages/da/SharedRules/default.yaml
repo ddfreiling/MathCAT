@@ -170,7 +170,7 @@
   replace:
   - x: "*[1]"
   - test:
-      if: "not(*[2][self::m:mn])"      # DANISH: "x 1", but "x sænket i"
+      if: "$Verbosity='Verbose' or not(*[2][self::m:mn])"      # DANISH: "x 1" (Verbose: "x sænket 1"), but always "x sænket i"
       then: [pause: short, t: "sænket"]
   - x: "*[2]"
   - pause: short

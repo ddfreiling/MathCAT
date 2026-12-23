@@ -276,7 +276,7 @@
   - x: "*[1]"
   - test:
       if: "$Verbosity='Verbose'"
-      then: [t: "nedre indeks"]      # phrase(a 'subscript' may be used to indicate an index)
+      then: [t: "sænket"]      # phrase(a 'subscript' may be used to indicate an index)
       else: [t: "sænket"]            # phrase(the result is 'sub' optimal)
   - x: "*[2]"
   - test:
@@ -284,7 +284,7 @@
       then:
       - test:
           if: "$Verbosity='Verbose'"
-          then: [t: "slut nedre indeks"]      # phrase(this is the 'end subscript' position)
+          then: [t: "slut sænket"]      # phrase(this is the 'end subscript' position)
           else: [t: "slut sænket"]      # phrase(this is the 'end sub' position)
       - pause: short
       else_test:
@@ -294,7 +294,7 @@
       if: "name(.)='say-super'"
       then_test:
         if: "$Verbosity='Verbose'"
-        then: [t: "øvre indeks"]      # phrase(a 'superscript' number indicates raised to a power)
+        then: [t: "hævet"]      # phrase(a 'superscript' number indicates raised to a power)
         else: [t: "hævet"]      # phrase(this is a 'super' set of numbers)
   - x: "*[3]"
   - pause: short
@@ -919,7 +919,10 @@
   tag: [chemical-formula]
   match: "*[1][.='msub']"
   replace:
-  - x: "*[2]"      # DANISH: "H 2 O", as for "x 1"
+  - x: "*[2]"
+  - test:
+      if: "$Verbosity='Verbose'"      # DANISH: "H 2 O", as for "x 1"
+      then: [t: "sænket"]
   - x: "*[3]"
   - test: 
       if: "$Verbosity='Terse'"
@@ -941,7 +944,7 @@
   - x: "*[2]"
   - test:
       if: "$Verbosity='Verbose'"
-      then: [t: "øvre indeks"]      # phrase(H 'superscript' 2)
+      then: [t: "hævet"]      # phrase(H 'superscript' 2)
       else_test:
         if: "$Verbosity='Medium'"
         then: [t: "hævet"]      # phrase(H 'super' 2)
@@ -972,7 +975,7 @@
           then:
           - test:
               if: "$Verbosity='Verbose'"
-              then: [t: "øvre indeks"]      # phrase(H 'superscript' 2)
+              then: [t: "hævet"]      # phrase(H 'superscript' 2)
               else_test:
                 if: "$Verbosity='Medium'"
                 then: [t: "hævet"]      # phrase(H 'super' 2)
@@ -982,11 +985,8 @@
           if: "not($Prescripts[1][self::m:none])"
           then:
           - test:
-              if: "$Verbosity='Verbose'"
-              then: [t: "nedre indeks"]      # phrase(a 'subscript' may be used to indicate an index)
-              else_test:
-                if: "$Verbosity='Medium'"
-                then: [t: "sænket"]      # phrase(here is a 'sub' total)
+              if: "$Verbosity='Verbose'"      # DANISH: as for "H 2 O"
+              then: [t: "sænket"]
           - x: "$Prescripts[1]"
           - pause: "short"
       - test:
@@ -997,7 +997,7 @@
               then:
               - test:
                   if: "$Verbosity='Verbose'"
-                  then: [t: "øvre indeks"]      # phrase(H 'superscript' 2)
+                  then: [t: "hævet"]      # phrase(H 'superscript' 2)
                   else_test:
                     if: "$Verbosity='Medium'"
                     then: [t: "hævet"]      # phrase(H 'super' 2)
@@ -1007,11 +1007,8 @@
               if: "not($Prescripts[3][self::m:none])"
               then:
               - test:
-                  if: "$Verbosity='Verbose'"
-                  then: [t: "nedre indeks"]      # phrase(H 'subscript' 2)
-                  else_test:
-                    if: "$Verbosity='Medium'"
-                    then: [t: "sænket"]      # phrase(H 'sub' 2)
+                  if: "$Verbosity='Verbose'"      # DANISH: as for "H 2 O"
+                  then: [t: "sænket"]
               - x: "$Prescripts[3]"
               - pause: "short"
   - x: "*[1]" # base
@@ -1022,11 +1019,8 @@
           if: "not($Postscripts[1][self::m:none])"
           then:
           - test:
-              if: "$Verbosity='Verbose'"
-              then: [t: "nedre indeks"]      # phrase(phrase(H 'subscript' 2)
-              else_test:
-                if: "$Verbosity='Medium'"
-                then: [t: "sænket"]      # phrase(phrase(H 'sub' 2)
+              if: "$Verbosity='Verbose'"      # DANISH: as for "H 2 O"
+              then: [t: "sænket"]
           - x: "$Postscripts[1]"
           - pause: "short"
       - test:
@@ -1034,7 +1028,7 @@
           then:
           - test:
               if: "$Verbosity='Verbose'"
-              then: [t: "øvre indeks"]      # phrase(H 'superscript' 2)
+              then: [t: "hævet"]      # phrase(H 'superscript' 2)
               else_test:
                 if: "$Verbosity='Medium'"
                 then: [t: "hævet"]          # phrase(H 'super' 2)
@@ -1047,11 +1041,8 @@
               if: "not($Postscripts[3][self::m:none])"
               then:
               - test:
-                  if: "$Verbosity='Verbose'"
-                  then: [t: "nedre indeks"]      # phrase(H 'subscript' 2)
-                  else_test:
-                    if: "$Verbosity='Medium'"
-                    then: [t: "sænket"]          # phrase(H 'sub' 2)
+                  if: "$Verbosity='Verbose'"      # DANISH: as for "H 2 O"
+                  then: [t: "sænket"]
               - x: "$Postscripts[3]"
               - pause: "short"
           - test:
@@ -1059,7 +1050,7 @@
               then:
               - test:
                   if: "$Verbosity='Verbose'"
-                  then: [t: "øvre indeks"]      # phrase(H 'superscript' 2)
+                  then: [t: "hævet"]      # phrase(H 'superscript' 2)
                   else_test:
                     if: "$Verbosity='Medium'"
                     then: [t: "hævet"]          # phrase(H 'super' 2)
@@ -1072,11 +1063,8 @@
                   if: "not($Postscripts[5][self::m:none])"
                   then:
                   - test:
-                      if: "$Verbosity='Verbose'"
-                      then: [t: "nedre indeks"]    # phrase(H 'subscript' 2)
-                      else_test:
-                        if: "$Verbosity='Medium'"
-                        then: [t: "sænket"]        # phrase(H 'sub' 2)
+                      if: "$Verbosity='Verbose'"      # DANISH: as for "H 2 O"
+                      then: [t: "sænket"]
                   - x: "$Postscripts[5]"
                   - pause: "short"
               - test:
@@ -1084,7 +1072,7 @@
                   then:
                   - test:
                       if: "$Verbosity='Verbose'"
-                      then: [t: "øvre indeks"]  # phrase(H 'superscript' 2)
+                      then: [t: "hævet"]  # phrase(H 'superscript' 2)
                       else_test:
                         if: "$Verbosity='Medium'"
                         then: [t: "hævet"]      # phrase(H 'super' 2)
@@ -1097,11 +1085,8 @@
                       if: "not($Postscripts[7][self::m:none])"
                       then:
                       - test:
-                          if: "$Verbosity='Verbose'"
-                          then: [t: "nedre indeks"]      # phrase(H 'subscript' 2)
-                          else_test:
-                            if: "$Verbosity='Medium'"
-                            then: [t: "sænket"]      # phrase(H 'sub' 2)
+                          if: "$Verbosity='Verbose'"      # DANISH: as for "H 2 O"
+                          then: [t: "sænket"]
                       - x: "$Postscripts[7]"
                       - pause: "short"
                   - test:
@@ -1109,7 +1094,7 @@
                       then:
                       - test:
                           if: "$Verbosity='Verbose'"
-                          then: [t: "øvre indeks"]      # phrase(H 'superscript' 2)
+                          then: [t: "hævet"]      # phrase(H 'superscript' 2)
                           else_test:
                             if: "$Verbosity='Medium'"
                             then: [t: "hævet"]      # phrase(H 'super' 2)

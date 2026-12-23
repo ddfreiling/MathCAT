@@ -15,7 +15,7 @@
       - x: "*[1]"
       - x: "*[2]"
       
-# DANISH: an arrow over AB is a vector in Danish schools
+# DANISH: an arrow over AB is a vector in Danish schools. Two capitals are read "store a b", not "stort a stort b"
 - name: geometry-ray    # audit-ignore
   tag: ray
   match: "count(*)=2"
@@ -29,8 +29,15 @@
       - x: "*[2]"
       else:
       - t: "vektor"                      # phrase(the 'ray'A  B)
-      - x: "*[1]"
-      - x: "*[2]"
+      - test:
+          if: "$CapitalLetters_UseWord and *[1][string-length(.)=1 and translate(., 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', '')=''] and *[2][string-length(.)=1 and translate(., 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', '')='']"
+          then:
+          - t: "store"
+          - x: "translate(*[1], 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'abcdefghijklmnopqrstuvwxyz')"
+          - x: "translate(*[2], 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'abcdefghijklmnopqrstuvwxyz')"
+          else:
+          - x: "*[1]"
+          - x: "*[2]"
 
 - name: geometry-arc    # audit-ignore
   tag: arc
