@@ -55,6 +55,8 @@ MathCAT har en indstilling for, hvor meget der siges. "Udførligt" er den længs
 | 29 | Pil over AB | vektor store a b | vektoren fra stort a til stort b |
 | 30 | ∀x ∃y | for alle x eksisterer der y |  |
 | 31 | 5 cm² | 5 kvadratcentimeter |  |
+| 32 | Δx | delta x | stort delta x |
+| 33 | △ABC | trekant, stort a stort b stort c |  |
 
 \* MathCAT har to talestile. Tabellen viser stilen ClearSpeak. I stilen SimpleSpeak siges "slut rod" og "slut brøk" også normalt.
 
