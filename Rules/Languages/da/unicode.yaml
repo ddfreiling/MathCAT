@@ -242,6 +242,13 @@
         value: "$CapitalLetters_Pitch"
         # note: processing of ranges converts '.' into the character, so it needs to be in quotes below
         replace: [SPELL: "translate('.', 'ΑΒΓΔΕΖΗΘΙΚΛΜΝΞΟΠΡ΢ΣΤΥΦΧΨΩ', 'αβγδεζηθικλμνξοπρςστυφχψω')"]
+ - "Δ":                     # 0x394 overrides the range above
+    - test:
+      - if: "following-sibling::*[.!='⁢'][1][string-length(translate(., '⁢⁣', ''))=3 and translate(., 'ABCDEFGHIJKLMNOPQRSTUVWXYZÆØÅ⁢⁣', '')='']"
+        then: [t: "trekant"]          # ΔABC: the Greek letter used as a triangle sign
+      - else_if: "$Verbosity = 'Verbose' and $CapitalLetters_UseWord"
+        then: [t: "stort delta"]
+        else: [t: "delta"]
 
  - "α": [t: "alfa"]                              #  0x3b1 (en: 'alpha')
  - "β": [t: "beta"]                              #  0x3b2
@@ -360,11 +367,13 @@
         if: "ancestor::*[2][self::m:limit]"
         then: [t: "gående mod"]               #  (en: 'approaches', google translation)
         else: [t: "højrepil"]                #  (en: 'right arrow')
- - "∆":                     # 0x2206
-    - test: 
-        if: "following-sibling::*"
-        then: [t: "laplace af"]        #  (en: 'laplacian of') # Norwegian: "laplace" is not pronounced correctly
-        else: [t: "laplace"]
+ - "∆":                     # 0x2206 (en: laplacian of) # school math uses it for delta
+    - test:
+      - if: "following-sibling::*[.!='⁢'][1][string-length(translate(., '⁢⁣', ''))=3 and translate(., 'ABCDEFGHIJKLMNOPQRSTUVWXYZÆØÅ⁢⁣', '')='']"
+        then: [t: "trekant"]          # ΔABC: the Greek letter used as a triangle sign
+      - else_if: "$Verbosity = 'Verbose' and $CapitalLetters_UseWord"
+        then: [t: "stort delta"]
+        else: [t: "delta"]
  - "∈":                                          #  0x2208 # audit-ignore
     - test:
         if: "$SpeechStyle != 'ClearSpeak'"
