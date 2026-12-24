@@ -529,6 +529,13 @@ fn reviewed_wording() -> Result<()> {
         ("<mn>5</mn><mo>&#x2062;</mo><msup><mi mathvariant=\"normal\">m</mi><mn>3</mn></msup>", "5 kubik meter"),
         ("<mn>9</mn><mo>&#x2062;</mo><mfrac><mi mathvariant=\"normal\">m</mi><msup><mi mathvariant=\"normal\">s</mi><mn>2</mn></msup></mfrac>", "9 meter per sekund i anden"),
         ("<munder><mo>lim</mo><mrow><mi>n</mi><mo>→</mo><mi>∞</mi></mrow></munder><msub><mi>a</mi><mi>n</mi></msub>", "grænseværdien af a, nedre n; for n gående mod uendelig"),
+        ("<mn>3</mn><mo>·</mo><mn>2</mn>", "3 gange 2"),
+        ("<mi>△</mi><mi>A</mi><mi>B</mi><mi>C</mi>", "trekant, stort a stort b stort c"),
+        ("<mi>Δ</mi><mi>x</mi>", "delta x"),
+        ("<mo>∆</mo><mi>x</mi>", "delta x"),
+        ("<mi>Δ</mi><mi>A</mi><mi>B</mi><mi>C</mi>", "trekant, stort a stort b stort c"),
+        ("<mo>∆</mo><mi>A</mi><mi>B</mi><mi>C</mi>", "trekant, stort a stort b stort c"),
+        ("<mi>Δ</mi><mi>A</mi><mi>B</mi>", "delta stort a stort b"),
         ("<mi>x</mi><mo>∼</mo><mi>y</mi>", "x svarer til y"),
         ("<mi>ln</mi><mo>(</mo><mi>x</mi><mo>+</mo><mn>1</mn><mo>)</mo>", "l n af; startparentes; x plus 1; slutparentes"),
     ];
@@ -547,6 +554,7 @@ fn verbosity_and_context() -> Result<()> {
     let cases = [
         ("Medium", "<msub><mi>x</mi><mn>1</mn></msub>", "x 1"),
         ("Verbose", "<msub><mi>x</mi><mn>1</mn></msub>", "x, nedre 1"),
+        ("Verbose", "<mi>Δ</mi><mi>x</mi>", "stort delta x"),
         ("Verbose", "<msubsup><mi>x</mi><mn>1</mn><mn>2</mn></msubsup>", "x, nedre 1, i anden"),
         ("Medium", "<msub><mi mathvariant=\"normal\">H</mi><mn>2</mn></msub><mi mathvariant=\"normal\">O</mi>", "stort h, 2 stort o"),
         ("Verbose", "<msub><mi mathvariant=\"normal\">H</mi><mn>2</mn></msub><mi mathvariant=\"normal\">O</mi>", "stort h, nedre 2, stort o"),
