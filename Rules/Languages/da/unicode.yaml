@@ -193,7 +193,7 @@
     - test:
         - if: "not(ancestor-or-self::*[contains(@data-intent-property, ':literal:')]) and preceding-sibling::*[1][self::m:unit or contains(@data-intent-property, ':unit:')] and following-sibling::*[1][self::m:unit or contains(@data-intent-property, ':unit:')]"
           then: [t: ""]
-        - else_if: "ancestor-or-self::*[contains(@data-intent-property, ':literal:')] or not($SpeechStyle = 'ClearSpeak' and $ClearSpeak_MultSymbolDot = 'Auto')"
+        - else_if: "ancestor-or-self::*[contains(@data-intent-property, ':literal:')] or ($SpeechStyle = 'ClearSpeak' and $ClearSpeak_MultSymbolDot != 'Auto')"
           then: [t: "midterprik"]
           else: [t: "gange"]             
  - "×":                                          # 0xd7
@@ -768,7 +768,7 @@
     - SPELL: "translate('.', '⓵⓶⓷⓸⓹⓺⓻⓼⓽', '123456789')"
     - t: "i dobbeltcirkel"                          #     (en: 'double circled', google translation)
  - "□": [t: "hvidt kvadrat"]                          #  0x25a1    (en: 'white square')
- - "△": [t: "hvid trekant"]         #  0x25b3    (en: 'white up pointing triangle')
+ - "△": [t: "trekant"]         #  0x25b3    (en: 'white up pointing triangle')
  - "○": [t: "hvid cirkel"]                           #  0x25cb    (en: 'white circle')
  - "●": [t: "sort cirkel"]                         #  0x25cf    (en: 'black circle')
  - "◦": [t: "hvidt punkt"]                                  #  0x25e6    (en: 'composition')

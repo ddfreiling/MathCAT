@@ -529,6 +529,8 @@ fn reviewed_wording() -> Result<()> {
         ("<mn>5</mn><mo>&#x2062;</mo><msup><mi mathvariant=\"normal\">m</mi><mn>3</mn></msup>", "5 kubik meter"),
         ("<mn>9</mn><mo>&#x2062;</mo><mfrac><mi mathvariant=\"normal\">m</mi><msup><mi mathvariant=\"normal\">s</mi><mn>2</mn></msup></mfrac>", "9 meter per sekund i anden"),
         ("<munder><mo>lim</mo><mrow><mi>n</mi><mo>→</mo><mi>∞</mi></mrow></munder><msub><mi>a</mi><mi>n</mi></msub>", "grænseværdien af a, nedre n; for n gående mod uendelig"),
+        ("<mn>3</mn><mo>·</mo><mn>2</mn>", "3 gange 2"),
+        ("<mi>△</mi><mi>A</mi><mi>B</mi><mi>C</mi>", "trekant, stort a stort b stort c"),
         ("<mi>x</mi><mo>∼</mo><mi>y</mi>", "x svarer til y"),
         ("<mi>ln</mi><mo>(</mo><mi>x</mi><mo>+</mo><mn>1</mn><mo>)</mo>", "l n af; startparentes; x plus 1; slutparentes"),
     ];
