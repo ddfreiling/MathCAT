@@ -17,7 +17,7 @@
             value: "beep.mp4"
             replace: []
     - test: 
-        if: "$CapitalLetters_UseWord"
+        if: "$CapitalLetters_UseWord and ($Verbosity='Verbose' or not(ancestor-or-self::m:chemical-element))"   # DANISH: "h 2, o"
         then_test:
           if: "$SpeechOverrides_CapitalLetters = ''"
           then_test:
@@ -244,11 +244,12 @@
         replace: [SPELL: "translate('.', 'ΑΒΓΔΕΖΗΘΙΚΛΜΝΞΟΠΡ΢ΣΤΥΦΧΨΩ', 'αβγδεζηθικλμνξοπρςστυφχψω')"]
  - "Δ":                     # 0x394 overrides the range above
     - test:
-      - if: "following-sibling::*[.!='⁢'][1][string-length(translate(., '⁢⁣', ''))=3 and translate(., 'ABCDEFGHIJKLMNOPQRSTUVWXYZÆØÅ⁢⁣', '')='']"
+        if: "following-sibling::*[.!='⁢'][1][string-length(translate(., '⁢⁣', ''))=3 and translate(., 'ABCDEFGHIJKLMNOPQRSTUVWXYZÆØÅ⁢⁣', '')='']"
         then: [t: "trekant"]          # ΔABC: the Greek letter used as a triangle sign
-      - else_if: "$Verbosity = 'Verbose' and $CapitalLetters_UseWord"
-        then: [t: "stort delta"]
-        else: [t: "delta"]
+        else_test:
+          if: "$Verbosity = 'Verbose' and $CapitalLetters_UseWord"
+          then: [t: "stort delta"]
+          else: [t: "delta"]
 
  - "α": [t: "alfa"]                              #  0x3b1 (en: 'alpha')
  - "β": [t: "beta"]                              #  0x3b2
@@ -369,11 +370,12 @@
         else: [t: "højrepil"]                #  (en: 'right arrow')
  - "∆":                     # 0x2206 (en: laplacian of) # school math uses it for delta
     - test:
-      - if: "following-sibling::*[.!='⁢'][1][string-length(translate(., '⁢⁣', ''))=3 and translate(., 'ABCDEFGHIJKLMNOPQRSTUVWXYZÆØÅ⁢⁣', '')='']"
+        if: "following-sibling::*[.!='⁢'][1][string-length(translate(., '⁢⁣', ''))=3 and translate(., 'ABCDEFGHIJKLMNOPQRSTUVWXYZÆØÅ⁢⁣', '')='']"
         then: [t: "trekant"]          # ΔABC: the Greek letter used as a triangle sign
-      - else_if: "$Verbosity = 'Verbose' and $CapitalLetters_UseWord"
-        then: [t: "stort delta"]
-        else: [t: "delta"]
+        else_test:
+          if: "$Verbosity = 'Verbose' and $CapitalLetters_UseWord"
+          then: [t: "stort delta"]
+          else: [t: "delta"]
  - "∈":                                          #  0x2208 # audit-ignore
     - test:
         if: "$SpeechStyle != 'ClearSpeak'"
@@ -630,7 +632,7 @@
  - "∇": [t: "nabla"]                     # 0x2207 (en: 'gradient of', google: 'lutning av')
  - "∋": [t: "indeholder elementet"]               #  0x220b    (en: 'contains the member')
  - "∏": [t: "produktet"]                              #  0x220f    (en: 'product')
- - "∑": [t: "sum"]                                #  0x2211    (en: 'sum')
+ - "∑": [t: "summen"]                             #  0x2211    (en: 'sum')
  - "−": [t: "minus"]                                #  0x2212
  - "∓": [t: "minus plus"]                           #  0x2213    (en: 'minus or plus')
  - "∖": [t: "minus"]                                #  0x2216    (en: 'set minus')

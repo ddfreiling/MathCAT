@@ -112,7 +112,7 @@ fn formula_13() -> Result<()> {
 fn formula_14() -> Result<()> {
     let expr = r#"<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msubsup><mo>&#x02211;</mo><mrow><mi>i</mi><mo>&#x0003D;</mo><mn>1</mn></mrow><mrow><mi>n</mi></mrow></msubsup><mi>i</mi></mrow></math>"#;
     // AI-generated -- needs review by a native Danish speaker.
-    return test("da", "ClearSpeak", expr, "sum fra i er lig med 1, til n, af i");
+    return test("da", "ClearSpeak", expr, "summen over i, fra 1, til n, af i");
 }
 
 /// Purpose: 5\ \mathrm{cm}^2
@@ -192,7 +192,7 @@ fn formula_23() -> Result<()> {
 fn formula_24() -> Result<()> {
     let expr = r#"<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mrow><msub><mi mathvariant="normal">H</mi><mn>2</mn></msub><mi mathvariant="normal">O</mi></mrow></mrow></math>"#;
     // AI-generated -- needs review by a native Danish speaker.
-    return test("da", "ClearSpeak", expr, "stort h, 2 stort o");
+    return test("da", "ClearSpeak", expr, "h 2 o");
 }
 
 /// Purpose: \hat{y} = a + bx
@@ -555,10 +555,14 @@ fn verbosity_and_context() -> Result<()> {
         ("Medium", "<msub><mi>x</mi><mn>1</mn></msub>", "x 1"),
         ("Verbose", "<msub><mi>x</mi><mn>1</mn></msub>", "x, nedre 1"),
         ("Verbose", "<mi>Δ</mi><mi>x</mi>", "stort delta x"),
+        ("Verbose", "<mi>δ</mi>", "delta"),
+        ("Medium", "<mi mathvariant=\"normal\">Co</mi><msub><mi mathvariant=\"normal\">Cl</mi><mn>2</mn></msub>", "c o, c l 2"),
+        ("Medium", "<mi mathvariant=\"normal\">C</mi><mi mathvariant=\"normal\">O</mi><msub><mi mathvariant=\"normal\">Cl</mi><mn>2</mn></msub>", "c, o, c l 2"),
+        ("Medium", "<munderover><mo>∏</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><mi>i</mi>", "produktet over i, fra 1, til n, af i"),
         ("Verbose", "<msubsup><mi>x</mi><mn>1</mn><mn>2</mn></msubsup>", "x, nedre 1, i anden"),
-        ("Medium", "<msub><mi mathvariant=\"normal\">H</mi><mn>2</mn></msub><mi mathvariant=\"normal\">O</mi>", "stort h, 2 stort o"),
-        ("Verbose", "<msub><mi mathvariant=\"normal\">H</mi><mn>2</mn></msub><mi mathvariant=\"normal\">O</mi>", "stort h, nedre 2, stort o"),
-        ("Medium", "<mi mathvariant=\"normal\">S</mi><msubsup><mi mathvariant=\"normal\">O</mi><mn>4</mn><mrow><mn>2</mn><mo>-</mo></mrow></msubsup>", "stort s; stort o, 4, opløftet til 2 minus"),
+        ("Medium", "<msub><mi mathvariant=\"normal\">H</mi><mn>2</mn></msub><mi mathvariant=\"normal\">O</mi>", "h 2 o"),
+        ("Verbose", "<msub><mi mathvariant=\"normal\">H</mi><mn>2</mn></msub><mi mathvariant=\"normal\">O</mi>", "stort h nedre 2; stort o"),
+        ("Medium", "<mi mathvariant=\"normal\">S</mi><msubsup><mi mathvariant=\"normal\">O</mi><mn>4</mn><mrow><mn>2</mn><mo>-</mo></mrow></msubsup>", "s; o, 4, opløftet til 2 minus"),
         ("Verbose", "<mi mathvariant=\"normal\">S</mi><msubsup><mi mathvariant=\"normal\">O</mi><mn>4</mn><mrow><mn>2</mn><mo>-</mo></mrow></msubsup>", "stort s; stort o; nedre 4, opløftet til 2 minus, slut eksponent"),
         ("Medium", "<mover><mrow><mi>A</mi><mi>B</mi></mrow><mo>→</mo></mover>", "vektor store a b"),
         ("Verbose", "<mover><mrow><mi>A</mi><mi>B</mi></mrow><mo>→</mo></mover>", "vektoren fra stort a til stort b"),
