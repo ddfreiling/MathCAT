@@ -949,7 +949,9 @@
       if: "$Verbosity='Verbose'"      # DANISH: "H 2 O", as for "x 1"
       then: [t: "nedre"]
   - x: "*[3]"
-  - pause: short      # DANISH: the pause comes after the number, "h 2, o"
+  - test:      # DANISH: "h 2 o"; a pause only between two element names, so CoCl2 and COCl2 differ
+      if: "$Verbosity='Verbose'"
+      then: [pause: short]
 
 #NORWEGIAN: Added from English. Not tested
 - name: dimension-by

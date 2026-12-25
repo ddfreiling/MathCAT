@@ -246,16 +246,15 @@
     - test:
         if: "following-sibling::*[.!='⁢'][1][string-length(translate(., '⁢⁣', ''))=3 and translate(., 'ABCDEFGHIJKLMNOPQRSTUVWXYZÆØÅ⁢⁣', '')='']"
         then: [t: "trekant"]          # ΔABC: the Greek letter used as a triangle sign
-        else: [t: "delta"]
+        else_test:
+          if: "$Verbosity = 'Verbose' and $CapitalLetters_UseWord"
+          then: [t: "stort delta"]
+          else: [t: "delta"]
 
  - "α": [t: "alfa"]                              #  0x3b1 (en: 'alpha')
  - "β": [t: "beta"]                              #  0x3b2
  - "γ": [t: "gamma"]                             #  0x3b3
- - "δ":                                         #  0x3b4
-    - test:
-        if: "$Verbosity = 'Verbose'"
-        then: [t: "lille delta"]                 # Δ is just "delta"
-        else: [t: "delta"]
+ - "δ": [t: "delta"]                             #  0x3b4
  - "ε": [t: "epsilon"]                           #  0x3b5
  - "ζ": [t: "zeta"]                              #  0x3b6
  - "η": [t: "eta"]                               #  0x3b7
@@ -373,7 +372,10 @@
     - test:
         if: "following-sibling::*[.!='⁢'][1][string-length(translate(., '⁢⁣', ''))=3 and translate(., 'ABCDEFGHIJKLMNOPQRSTUVWXYZÆØÅ⁢⁣', '')='']"
         then: [t: "trekant"]          # ΔABC: the Greek letter used as a triangle sign
-        else: [t: "delta"]
+        else_test:
+          if: "$Verbosity = 'Verbose' and $CapitalLetters_UseWord"
+          then: [t: "stort delta"]
+          else: [t: "delta"]
  - "∈":                                          #  0x2208 # audit-ignore
     - test:
         if: "$SpeechStyle != 'ClearSpeak'"
