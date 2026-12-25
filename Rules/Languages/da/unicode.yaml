@@ -17,7 +17,7 @@
             value: "beep.mp4"
             replace: []
     - test: 
-        if: "$CapitalLetters_UseWord and ($Verbosity='Verbose' or not(ancestor-or-self::m:chemical-element))"   # DANISH: "h 2, o"
+        if: "$CapitalLetters_UseWord and ($Verbosity='Verbose' or not(ancestor-or-self::m:chemical-element or ancestor::m:line-segment or ancestor-or-self::*[translate(string(), 'ABCDEFGHIJKLMNOPQRSTUVWXYZ⁢⁣', '')=''][preceding-sibling::*[string()!='⁢' and string()!='⁡'][1][string()='∠' or string()='△']] or ancestor-or-self::*[translate(string(), 'ABCDEFGHIJKLMNOPQRSTUVWXYZ⁢⁣', '')=''][string-length(translate(string(), '⁢⁣', ''))=3][preceding-sibling::*[string()!='⁢' and string()!='⁡'][1][string()='Δ' or string()='∆']]))"   # DANISH: h 2 o, trekant a b c, vinkel a (string() because a dot becomes the character here)
         then_test:
           if: "$SpeechOverrides_CapitalLetters = ''"
           then_test:
@@ -231,7 +231,7 @@
             value: "beep.mp4"
             replace: []
     - test: 
-        if: "$CapitalLetters_UseWord"
+        if: "$CapitalLetters_UseWord and not('.'='Δ' and ($Verbosity!='Verbose' or following-sibling::*[string()!='⁢'][1][string-length(translate(string(), '⁢⁣', ''))=3 and translate(string(), 'ABCDEFGHIJKLMNOPQRSTUVWXYZÆØÅ⁢⁣', '')='']))"   # DANISH: "delta x"
         then_test:
           if: "$SpeechOverrides_CapitalLetters = ''"
           then_test:
@@ -241,15 +241,11 @@
     - pitch:
         value: "$CapitalLetters_Pitch"
         # note: processing of ranges converts '.' into the character, so it needs to be in quotes below
-        replace: [SPELL: "translate('.', 'ΑΒΓΔΕΖΗΘΙΚΛΜΝΞΟΠΡ΢ΣΤΥΦΧΨΩ', 'αβγδεζηθικλμνξοπρςστυφχψω')"]
- - "Δ":                     # 0x394 overrides the range above
-    - test:
-        if: "following-sibling::*[.!='⁢'][1][string-length(translate(., '⁢⁣', ''))=3 and translate(., 'ABCDEFGHIJKLMNOPQRSTUVWXYZÆØÅ⁢⁣', '')='']"
-        then: [t: "trekant"]          # ΔABC: the Greek letter used as a triangle sign
-        else_test:
-          if: "$Verbosity = 'Verbose' and $CapitalLetters_UseWord"
-          then: [t: "stort delta"]
-          else: [t: "delta"]
+        replace:
+        - test:
+            if: "'.'='Δ' and following-sibling::*[string()!='⁢'][1][string-length(translate(string(), '⁢⁣', ''))=3 and translate(string(), 'ABCDEFGHIJKLMNOPQRSTUVWXYZÆØÅ⁢⁣', '')='']"
+            then: [t: "trekant"]          # ΔABC: the Greek letter used as a triangle sign
+            else: [SPELL: "translate('.', 'ΑΒΓΔΕΖΗΘΙΚΛΜΝΞΟΠΡ΢ΣΤΥΦΧΨΩ', 'αβγδεζηθικλμνξοπρςστυφχψω')"]
 
  - "α": [t: "alfa"]                              #  0x3b1 (en: 'alpha')
  - "β": [t: "beta"]                              #  0x3b2

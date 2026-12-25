@@ -11,7 +11,7 @@
       - t: "til"                         # phrase(the line segment from A 'to' B)
       - x: "*[2]"
       else:
-      - t: "linjestykke"               # phrase(the 'line segment' A  B)
+      - t: "linjestykket"              # phrase(the 'line segment' A  B)
       - x: "*[1]"
       - x: "*[2]"
       

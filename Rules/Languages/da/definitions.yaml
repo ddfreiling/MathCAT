@@ -216,7 +216,7 @@
     "set-of-primes":!t "nofix=ℙ| mængden af alle primtal",
 
     ### Geometry
-    "line-segment":!t "prefix=linjestykke",
+    "line-segment":!t "prefix=linjestykket",
     "directed-line-segment":!t "prefix=orienteret linjestykke", 
     "line":!t "prefix=linje",
     "ray":!t "prefix=stråle",
