@@ -57,6 +57,10 @@ MathCAT har en indstilling for, hvor meget der siges. "Udførligt" er den længs
 | 31 | 5 cm² | 5 kvadratcentimeter |  |
 | 32 | Δx | delta x | stort delta x |
 | 33 | △ABC | trekant, stort a stort b stort c |  |
+| 34 | ∑ᵢ₌₁ⁿ i | summen over i, fra 1, til n, af i |  |
+| 35 | ∏ᵢ₌₁ⁿ i | produktet over i, fra 1, til n, af i |  |
+| 36 | H₂O | h 2 o | stort h nedre 2; stort o |
+| 37 | CO₂ | c, o 2 | stort c, stort o nedre 2 |
 
 \* MathCAT har to talestile. Tabellen viser stilen ClearSpeak. I stilen SimpleSpeak siges "slut rod" og "slut brøk" også normalt.
 
@@ -78,14 +82,14 @@ Komma og semikolon er pauser. Ord med bindestreg, som "kilo-meter", skal opfatte
 | H | $`\frac{dy}{dx} = 3`$ | den afledede af y, med hensyn til x, er lig med 3 |
 | I | $`\int_0^1 x^2\,dx`$ | integralet fra 0, til 1, af; x i anden d x |
 | J | $`\lim_{x \to 0} \frac{\sin x}{x} = 1`$ | grænseværdien af sinus x divideret med x; for x gående mod 0; er lig med 1 |
-| K | $`\sum_{i=1}^{n} i`$ | sum fra i er lig med 1, til n, af i |
+| K | $`\sum_{i=1}^{n} i`$ | summen over i, fra 1, til n, af i |
 | L | $`\text{areal} = l \cdot b`$ | areal er lig med l gange b |
 | M | $`\vec{a} \cdot \vec{b}`$ | vektor a, prik vektor b |
 | N | $`\overrightarrow{AB}`$ | vektor store a b |
 | O | $`\begin{pmatrix} 1 \\ 2 \end{pmatrix}`$ | 2 gange 1 søjlematrix; 1; 2 |
 | P | $`\begin{cases} x + y = 5 \\ x - y = 1 \end{cases}`$ | 2 tilfælde; tilfælde 1; x plus y, er lig med 5; tilfælde 2; x minus y, er lig med 1 |
 | Q | $`A \cup B \subseteq \mathbb{R}`$ | foreningsmængden af stort a og stort b; er en delmængde af, de reelle tal |
-| R | $`\mathrm{H_2O}`$ | stort h, 2 stort o |
+| R | $`\mathrm{H_2O}`$ | h 2 o |
 | S | $`\hat{y} = a + bx`$ | y hat, er lig med, a plus b x |
 | T | $`\lvert x \rvert \le 3`$ | den numeriske værdi af x; er mindre end eller lig med 3 |
 | U | $`25\,\%`$ | 25 procent |
