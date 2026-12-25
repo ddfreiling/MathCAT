@@ -209,6 +209,25 @@
   - t: "komma"      # phrase(use a 'comma' to divide large numbers or as a decimal point)
   - x: "*[2]"
 
+- name: danish-bigop-over    # audit-ignore
+  # "summen over i, fra 1, til n, af ..."
+  tag: large-op
+  match: "count(*)=3 and *[1][.='∑' or .='∏'] and *[2][count(*)=3 and *[1][self::m:mi] and *[2][.='=']]"
+  replace:
+  - x: "*[1]"
+  - t: "over"
+  - x: "*[2]/*[1]"
+  - pause: short
+  - t: "fra"
+  - x: "*[2]/*[3]"
+  - pause: short
+  - t: "til"
+  - x: "*[3]"
+  - pause: short
+  - test:
+      if: "following-sibling::*"
+      then: [t: "af"]
+
 - name: bigop-both    # audit-ignore
   tag: large-op
   match: "count(*) = 3"
@@ -930,9 +949,7 @@
       if: "$Verbosity='Verbose'"      # DANISH: "H 2 O", as for "x 1"
       then: [t: "nedre"]
   - x: "*[3]"
-  - test: 
-      if: "$Verbosity='Terse'"
-      then: [pause: short]
+  - pause: short      # DANISH: the pause comes after the number, "h 2, o"
 
 #NORWEGIAN: Added from English. Not tested
 - name: dimension-by
@@ -1123,7 +1140,9 @@
   replace:
   - bookmark: "@id"
   - SPELL: text()
-  - pause: short
+  - test:
+      if: "not(parent::m:chemical-formula[*[1][.='msub']])"
+      then: [pause: short]
 
 - name: chemical-state
   tag: chemical-state
