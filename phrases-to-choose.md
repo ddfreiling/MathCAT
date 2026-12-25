@@ -56,11 +56,13 @@ MathCAT har en indstilling for, hvor meget der siges. "Udførligt" er den længs
 | 30 | ∀x ∃y | for alle x eksisterer der y |  |
 | 31 | 5 cm² | 5 kvadratcentimeter |  |
 | 32 | Δx | delta x | stort delta x |
-| 33 | △ABC | trekant, stort a stort b stort c |  |
+| 33 | △ABC | trekant, a b c | trekant, stort a stort b stort c |
 | 34 | ∑ᵢ₌₁ⁿ i | summen over i, fra 1, til n, af i |  |
 | 35 | ∏ᵢ₌₁ⁿ i | produktet over i, fra 1, til n, af i |  |
 | 36 | H₂O | h 2 o | stort h nedre 2; stort o |
 | 37 | CO₂ | c, o 2 | stort c, stort o nedre 2 |
+| 38 | ∠A | vinkel a | vinkel stort a |
+| 39 | Linjestykket AB | linjestykket a b | linjestykket fra stort a til stort b |
 
 \* MathCAT har to talestile. Tabellen viser stilen ClearSpeak. I stilen SimpleSpeak siges "slut rod" og "slut brøk" også normalt.
 
@@ -93,7 +95,7 @@ Komma og semikolon er pauser. Ord med bindestreg, som "kilo-meter", skal opfatte
 | S | $`\hat{y} = a + bx`$ | y hat, er lig med, a plus b x |
 | T | $`\lvert x \rvert \le 3`$ | den numeriske værdi af x; er mindre end eller lig med 3 |
 | U | $`25\,\%`$ | 25 procent |
-| V | $`\angle A = 45^{\circ}`$ | vinkel stort a, er lig med 45 grader |
+| V | $`\angle A = 45^{\circ}`$ | vinkel a er lig med 45 grader |
 | W | $`P(X \geq 2) = 0{,}05`$ | stort p; startparentes; stort x er større end eller lig med 2; slutparentes; er lig med 0,05 |
 | X | $`\binom{5}{2}`$ | 5 over 2 |
 | Y | $`\log_{10}(100) = 2`$ | logaritmen med grundtal 10; til 100; er lig med 2 |
