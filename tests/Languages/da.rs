@@ -558,7 +558,7 @@ fn verbosity_and_context() -> Result<()> {
         ("Verbose", "<mi>δ</mi>", "delta"),
         ("Verbose", "<mi>Δ</mi><mi>A</mi><mi>B</mi><mi>C</mi>", "trekant, stort a stort b stort c"),
         ("Verbose", "<mo>∠</mo><mi>A</mi>", "vinkel stort a"),
-        ("Medium", "<mover><mrow><mi>A</mi><mi>B</mi></mrow><mo>¯</mo></mover>", "linjestykke a b"),
+        ("Medium", "<mover><mrow><mi>A</mi><mi>B</mi></mrow><mo>¯</mo></mover>", "linjestykket a b"),
         ("Medium", "<mi mathvariant=\"normal\">Co</mi><msub><mi mathvariant=\"normal\">Cl</mi><mn>2</mn></msub>", "c o, c l 2"),
         ("Medium", "<mi mathvariant=\"normal\">C</mi><mi mathvariant=\"normal\">O</mi><msub><mi mathvariant=\"normal\">Cl</mi><mn>2</mn></msub>", "c, o, c l 2"),
         ("Medium", "<munderover><mo>∏</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><mi>i</mi>", "produktet over i, fra 1, til n, af i"),
