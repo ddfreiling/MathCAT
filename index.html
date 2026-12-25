@@ -18,7 +18,8 @@ button,select{font:inherit;min-height:44px;border-radius:22px;cursor:pointer}
 button{border:1.5px solid currentColor;background:none;color:inherit;padding:0 18px;font-weight:600}
 #play{background:#fff;color:#8c1024;border-color:#fff;min-width:132px}
 :focus-visible{outline:3px solid light-dark(#231517,#fff);outline-offset:2px}header :focus-visible{outline-color:#fff}
-.set{display:flex;flex-wrap:wrap;gap:16px 28px;padding-block:20px;align-items:end}
+li button{scroll-margin-top:130px}
+.set{display:flex;flex-wrap:wrap;gap:16px 28px;padding-block:14px;align-items:end;position:sticky;top:0;z-index:1;background:var(--bg);box-shadow:0 0 0 100vmax var(--bg);clip-path:inset(0 -100vmax);border-bottom:1px solid var(--line)}
 fieldset{border:0;margin:0;padding:0}legend,.set label.t{display:block;font-size:14px;color:var(--mute);padding:0;margin-bottom:6px}
 .seg{display:flex;border:1.5px solid var(--line);border-radius:22px;overflow:hidden}
 .seg label{position:relative;cursor:pointer}.seg input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
@@ -34,7 +35,9 @@ li .f{font-size:21px;overflow-x:auto;overflow-y:hidden;padding-block:3px}
 li button{color:var(--act)}
 li.on{background:var(--soft)}
 footer{border-top:1px solid var(--line);margin-top:36px;padding-block:20px 40px;color:var(--mute);font-size:15px}footer p{max-width:68ch;margin:0 0 8px}
-@media(max-width:620px){li{grid-template-columns:minmax(0,1fr) auto;padding-inline:2px}li .r{grid-column:1/-1;grid-row:2}}
+@media(max-width:620px){li{grid-template-columns:minmax(0,1fr) auto;padding-inline:2px}li .r{grid-column:1/-1;grid-row:2}
+.set{gap:8px;padding-block:8px}.set legend,.set label[for=voice]{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.seg span{padding:10px 6px;font-size:13px}.set select{width:130px;font-size:14px}.set>div:last-child{display:flex;align-items:center;gap:8px}.set label.t{margin:0}input[type=range]{width:90px}}
+@media(max-height:480px){.set{position:static}}
 </style></head><body>
 <header><div class="in"><h1>Matematik læst højt på dansk</h1>
 <div id="big"></div><p id="say" lang="da" aria-live="off"></p>
@@ -97,7 +100,10 @@ $('play').addEventListener('click',()=>busy?stop():speak(cur));
 const go=d=>{const was=busy;stop();const i=(cur+d+items.length)%items.length;show(i);was?speak(i):label()};
 $('prev').addEventListener('click',()=>go(-1));$('next').addEventListener('click',()=>go(1));
 function texts(){document.querySelectorAll('li .r').forEach((r,i)=>r.textContent=text(i));stop()}
-document.querySelectorAll('input[type=radio]').forEach(r=>{if(store.get(r.name)===r.value)r.checked=true;r.addEventListener('change',()=>{store.set(r.name,r.value);texts()})});
+document.querySelectorAll('input[type=radio]').forEach(r=>{if(store.get(r.name)===r.value)r.checked=true;r.addEventListener('change',()=>{store.set(r.name,r.value);
+  // keep the first visible row in place when the readings above it change height
+  const y=document.querySelector('.set').getBoundingClientRect().bottom,row=scrollY&&[...document.querySelectorAll('li')].find(l=>l.getBoundingClientRect().bottom>y),t=row&&row.getBoundingClientRect().top;
+  texts();if(row)scrollBy(0,row.getBoundingClientRect().top-t)})});
 const rate=()=>$('rv').textContent=(+$('rate').value).toFixed(1)+'×';
 if(store.get('rate'))$('rate').value=store.get('rate');rate();
 $('rate').addEventListener('input',()=>{rate();store.set('rate',$('rate').value)});
